@@ -1,6 +1,7 @@
 # Secado de leña de eucalipto en Talca: modelo 2D transiente
 
 Proyecto semestral IIQ2003 – Fenómenos de Transporte (PUC Chile, 2026-2)
+
 Integrantes: Francisca Pozo Parot, Cristina Undurraga Errázuriz, Alexander Stronach Taverne
 
 ## 1 Descripción de proyecto
