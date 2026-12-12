@@ -27,7 +27,7 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 
 | Posición | Condición |
 |---|---|
-| t = 0 | M = M₀ |
+| t = 0 | M = M_0 |
 | r = 0 | ∂M/∂r = 0 |
 | z = L/2 | ∂M/∂z = 0 |
 | r = R | −D_ef ∂M/∂r = h_m (M_sup − M_eq) |
@@ -67,14 +67,14 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 |---|---|---|---|---|
 | Radio | R | 0,075 y 0,050 | m | Supuestos |
 | Largo | L | 0,30 | m | Supuestos |
-| Densidad básica | ρs | 514 | kg/m3 | [5] |
-| Humedad inicial | M0 | 1,20 | kg/kg  | [5] |
+| Densidad básica | ρ_s | 514 | kg/m3 | [5] |
+| Humedad inicial | M_0 | 1,20 | kg/kg  | [5] |
 | Difusividad efectiva | D | 2,30·10⁻⁹ | m²/s | [6], desorción radial |
 | Humedad objetivo | – | 0,25 | kg/kg b.s. | [3] |
 | T y HR, enero | T, HR | 22,2; 50 % | °C; – | [7] |
 | T y HR, julio | T, HR | 8,2; 83 % | °C; – | [7] |
 | Viento, enero / julio | u | 2,4837 / 1,3221 | m/s | [14] |
-| Difusividad vapor–aire | Dva | 2,614·10⁻⁵ | m²/s | [13] |
+| Difusividad vapor–aire | D_va | 2,614·10⁻⁵ | m²/s | [13] |
 | Viscosidad cinemática del aire | ν | 1,525·10⁻⁵ | m²/s | [13] |
 | Malla | Nr × Nz | 24 × 36 | – | -  |
 | Paso de tiempo | Δt | 0,0625 | d | - |
