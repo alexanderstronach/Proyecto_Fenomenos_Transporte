@@ -47,7 +47,7 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 
 ## 3 Esquema del sistema
 
-![](fotos/esquema_sistema.png)
+![](Fotos/esquema_sistema.png)
 
 **Izquierda:** Las flechas azules son el agua que sale por todo el leño, y la zona verde es el cuarto que se simula en el modelo.
 
