@@ -6,12 +6,14 @@ from scipy.optimize import brentq
 from scipy.special import j0, j1
 
 
-# ----------------------------------------------------------------------
-# 1. Humedad de equilibrio (Realizada con isoterma de sorción Hailwood-Horrobin)
-# ----------------------------------------------------------------------
-#T_C : temperatura del aire
-#HR  : humedad relativa
-#Se pasa el T_C de °C a F
+
+# 1. DEFINCION DE PROPIEDADES
+
+## 1.1 Humedad de equilibrio (Realizada con isoterma de sorción Hailwood-Horrobin)
+
+##T_C : temperatura del aire [°C]
+##HR  : humedad relativa [Fraccion]
+##Se pasa el T_C de °C a F
 
 def humedad_equilibrio(T_C, HR):
     
@@ -26,39 +28,39 @@ def humedad_equilibrio(T_C, HR):
         1.0 + K1 * K * h + K1 * K2 * K**2 * h**2)
     return (1800.0 / W) * (termino1 + termino2) / 100.0
 
+## 1.2 Coeficiente de transferencia de masa efectivo (base M)
 
-# ----------------------------------------------------------------------
-# 2. Coeficiente de transferencia de masa efectivo (base M)
-# ----------------------------------------------------------------------
-#Se calcula primero h_aire con Sherwood
-#y se convierte a h_m = h_aire * rho_v_sat / (rho_s * dM/dHR)
-#u: velocidad del viento 
-#d: diámetro del trozo
-#rho_s: densidad de la madera seca
-#T_C : temperatura del aire
-#HR: Humedad relativa
+##Se calcula primero h_aire con Sherwood (sh) y se convierte a h_m = h_aire * rho_v_sat / (rho_s * dM/dHR) para devolver h_m y sh
+##u: Velocidad del viento [m/s]
+##d: Diámetro del trozo [m]
+##rho_s: Densidad de la madera seca [kg/m**3]
+##T_C: Temperatura del aire [°C]
+##HR: Humedad relativa [Fraccion]
+##nu:Viscosidad cinemática del aire [m**2/s]
+##D_AB:Difusividad vapor–aire [m**2/s]
     
-def h_masa_efectivo(T_C, HR, u, d, rho_s, D_AB, nu):
-    
-    Nu = d * 
-    Re = u * d / Nu
-    Sc = Nu / D_AB
-    Sh = 0.3 + (0.62 * Re**0.5 * Sc**(1 / 3) / (1 + (0.4 / Sc)**(2 / 3))**0.25
-                * (1 + (Re / 282000.0)**(5 / 8))**(4 / 5))
+def h_masa_efectivo(T_C, HR, u, d, rho_s):
+
+    D_AB = 2.614 * 10**-5
+    nu = 1.525 * 10**-5
+    Re = u * d / nu
+    Sc = nu / D_AB
+    Sh = 0.3 + (0.62 * Re**0.5 * Sc**(1 / 3) / (1 + (0.4 / Sc)**(2 / 3))**0.25 * (1 + (Re / 282000.0)**(5 / 8))**(4 / 5))
     h_aire = Sh * D_AB / d
-    # densidad de vapor saturado [kg/m3] (Magnus + gas ideal)
+    #Densidad de vapor saturado [kg/m3] (Magnus + gas ideal)
     p_sat = 610.94 * np.exp(17.625 * T_C / (T_C + 243.04))
     rho_v_sat = p_sat * 0.018015 / (8.314 * (T_C + 273.15))
+    #Comando para manetner HR dentro de 0 y 1
     dM_dHR = (humedad_equilibrio(T_C, min(HR + 0.05, 0.99))
               - humedad_equilibrio(T_C, max(HR - 0.05, 0.01))) / 0.1
-    return h_aire * rho_v_sat / (rho_s * dM_dHR)
+    return h_aire * rho_v_sat / (rho_s * dM_dHR), Sh
 
-# ----------------------------------------------------------------------
-# 3. Solver numérico
-# ----------------------------------------------------------------------
-# Retorna dict con: t [s], M_prom(t), M_max(t) (centro), t_prom, 
-# t_max_obj (tiempos en que se alcanza M_obj), campo final M(r,z) y malla (rc, zc)
-# y opcionalmente snapshots de M para graficar.
+
+# 2. Solver numérico
+
+## Retorna dict con: t [s], M_prom(t), M_max(t) (centro), t_prom, 
+## t_max_obj (tiempos en que se alcanza M_obj), campo final M(r,z) y malla (rc, zc) y opcionalmente snapshots de M para graficar.
+
 def resolver(R, L, D, h_m, M0, M_eq, Nr, Nz, dt, t_max, M_obj=0.25,
              guardar_cada=None):
                  
