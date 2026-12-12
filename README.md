@@ -36,7 +36,7 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 
 `M(r,z,t)` es contenido de humedad en base seca [kg agua / kg madera seca]. `M_eq` sale de la isoterma de Hailwood–Horrobin (coeficientes de Simpson, 1973) a la T y HR del escenario. `h_m` se estima con una correlación de Sherwood (Churchill–Bernstein) y se convierte a base `M`.
 
-**Indicador:** t25, el primer instante en que la humedad media del leño baja de 0,25 kg/kg.
+**Indicador:** t_25, el primer instante en que la humedad media del leño baja de 0,25 kg/kg.
 
 **Supuestos:** 
 - Leño cilíndrico, homogéneo, sin corteza; volumen y densidad seca constantes (sin contracción ni grietas)
