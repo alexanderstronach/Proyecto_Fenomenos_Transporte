@@ -76,7 +76,7 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 | T y HR, julio | T, HR | 8,2; 83 % | °C; – | [7] |
 | Viento, enero / julio | u | 2,4837 / 1,3221 | m/s | [14] |
 | Difusividad vapor–aire | D_AB | 2,614·10⁻⁵ | m²/s | [13] |
-| Viscosidad cinemática del aire | ν | 1,525·10⁻⁵ | m²/s | [13] |
+| Viscosidad cinemática del aire | nu | 1,525·10⁻⁵ | m²/s | [13] |
 | Malla | Nr × Nz | 24 × 36 | – | -  |
 | Paso de tiempo | Δt | 0,0625 | d | - |
 
