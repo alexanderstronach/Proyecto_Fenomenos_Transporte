@@ -147,11 +147,11 @@ Por el otro lado tenemos el perfil de la humedad por el leño
 | Variable | Significado | Valor base | Unidad | Fuente |
 |---|---|---|---|---|
 | M | Contenido de humedad | – | kg/kg | – |
-| M_media | Humedad media del leño | – | kg/kg | – |
+| M_med | Humedad media del leño | – | kg/kg | – |
 | M_max25 | Humedad máxima en el leño en t_25 | – | kg/kg | – |
 | M_0 | Humedad inicial | 1,20 | kg/kg | [5] |
 | M_eq | Humedad de equilibrio con el aire | 0,0919 (enero) y 0,1753 (julio) | kg/kg | [8] |
-| t_25 | Tiempo para llegar a M_max25 = 0,25 | – | s | [3] |
+| t_25 | Tiempo para llegar a M_med = 0,25 | – | s | [3] |
 | R | Radio del leño | 0,075 y 0,050 | m | supuesto |
 | d | Diámetro del leño | 0,15 y 0,10 | m | supuesto |
 | L | Largo del leño | 0,30 | m | supuesto |
