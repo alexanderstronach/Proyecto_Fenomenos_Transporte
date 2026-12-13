@@ -126,7 +126,7 @@ Al comparar
 
 ## 7.Resultados
 
-Utilizando la grilla de 49 × 73 nodos,Δt = 0,9*Δt_max y 30 días simulados.
+Utilizando la grilla de 49 × 73 nodos y Δt = 0,9*Δt_max y 30 días simulados.
 
 | Mes | d [cm] | Sh | h_m [m/s] | t_25 [dias] |
 |---|---|---|---|---|
@@ -134,6 +134,7 @@ Utilizando la grilla de 49 × 73 nodos,Δt = 0,9*Δt_max y 30 días simulados.
 | Enero | 10 | 65,14 | 4,06*10⁻⁶ | 3,11 |
 | Julio | 15 | 57,36 | 3,99*10⁻⁷ | 11,32 |
 | Julio | 10 | 45,83 | 4,78*10⁻⁷ | 5,64 |
+
 
 
 ## 8 Parámetros
