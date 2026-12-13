@@ -1,5 +1,4 @@
 import numpy as np
-import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from scipy.optimize import brentq
 from scipy.special import j0, j1
@@ -103,8 +102,8 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
 ## M_obj: Humedad objetiva a la que queremos llegar [kg/kg]
-## Nr: Numero de celdas en eje r
-## Nz: Numero de celdas en eje z
+## Nr: Numero de nodos en eje r
+## Nz: Numero de nodos en eje z
 ## dt: Paso del tiempo [s]
 ## t_fin: Tiempo final de la simulacion [s]
 ## sellado: True -> caras de corte sin intercambio
@@ -117,7 +116,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     dr = R/(Nr - 1)    
     dz = (L/2)/(Nz - 1)
 
-   ## Criterio de estabilidad de FTCS
+    ## Criterio de estabilidad de FTCS
     if dt > dt_max(D, dr, dz):
         raise ValueError("dt = %.0f s es inestable, el máximo es %.0f s" % (dt, dt_max(D, dr, dz)))
     
