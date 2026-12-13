@@ -75,10 +75,10 @@ Luego de cada paso por un nodo interior se va a tener que corregir con diferenci
 
 | CB | Discretización | Despejando |
 |---|---|---|
-| CB1 | (−3*M₀,ⱼ + 4*M₁,ⱼ − M₂,ⱼ)/(2*Δr) = 0 |  M₀,ⱼ = (4*M₁,ⱼ − M₂,ⱼ) / 3 |
-| CB2| −D*(3*Mₙ,ⱼ − 4*Mₙ₋₁,ⱼ + Mₙ₋₂,ⱼ)/(2*Δr) = hₘ*(Mₙ,ⱼ − M_eq) | Mₙ,ⱼ = (4*Mₙ₋₁,ⱼ − Mₙ₋₂,ⱼ + βᵣ*M_eq)/(3 + βᵣ) |
-| CB3| D*(−3*Mᵢ,₀ + 4·Mᵢ,₁ − Mᵢ,₂)/(2*Δz) = hₘ*(Mᵢ,₀ − M_eq) | Mᵢ,₀ = (4*Mᵢ,₁ − Mᵢ,₂ + β_z*M_eq)/(3 + β_z) |
-| CB4 | (3·Mᵢ,ₙ − 4·Mᵢ,ₙ₋₁ + Mᵢ,ₙ₋₂)/(2*Δz) = 0 | Mᵢ,ₙ = (4*Mᵢ,ₙ₋₁ − Mᵢ,ₙ₋₂)/3 |
+| CB1 | (−3M₀,ⱼ + 4M₁,ⱼ − M₂,ⱼ)/(2Δr) = 0 |  M₀,ⱼ = (4*M₁,ⱼ − M₂,ⱼ) / 3 |
+| CB2| −D(3Mₙ,ⱼ − 4Mₙ₋₁,ⱼ + Mₙ₋₂,ⱼ)/(2Δr) = hₘ(Mₙ,ⱼ − M_eq) | Mₙ,ⱼ = (4Mₙ₋₁,ⱼ − Mₙ₋₂,ⱼ + βᵣM_eq)/(3 + βᵣ) |
+| CB3| D(−3Mᵢ,₀ + 4Mᵢ,₁ − Mᵢ,₂)/(2Δz) = hₘ(Mᵢ,₀ − M_eq) | Mᵢ,₀ = (4Mᵢ,₁ − Mᵢ,₂ + β_zM_eq)/(3 + β_z) |
+| CB4 | (3Mᵢ,ₙ − 4Mᵢ,ₙ₋₁ + Mᵢ,ₙ₋₂)/(2Δz) = 0 | Mᵢ,ₙ = (4Mᵢ,ₙ₋₁ − Mᵢ,ₙ₋₂)/3 |
 
 Ocupando para simplicar los términos βᵣ = 2·Δr·hₘ / D y β_z = 2·Δz·hₘ / D.
 
