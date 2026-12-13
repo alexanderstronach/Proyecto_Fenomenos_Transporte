@@ -70,7 +70,7 @@ M(r,z,t) es contenido de humedad en base seca [kg agua / kg madera seca]. M_eq s
 | Largo | L | 0,30 | m | Supuestos |
 | Densidad básica | ρ_s | 514 | kg/m3 | [5] |
 | Humedad inicial | M_0 | 1,20 | kg/kg  | [5] |
-| Difusividad efectiva | D | 2,30·10⁻⁹ | m²/s | [6], desorción radial |
+| Difusividad efectiva | D | 2,30·10⁻⁹ | m²/s | [6]|
 | Humedad objetivo | M_obj | 0,25 | kg/kg | [3] |
 | T y HR, enero | T, HR | 22,2; 50 % | °C; – | [7] |
 | T y HR, julio | T, HR | 8,2; 83 % | °C; – | [7] |
