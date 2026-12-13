@@ -34,7 +34,7 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 | r = R | −D_ef ∂M/∂r = h_m (M_sup − M_eq) |
 | z = 0 | D_ef ∂M/∂z = h_m (M_sup − M_eq) |
 
-M(r,z,t) es contenido de humedad en base seca [kg agua / kg madera seca]. M_eq sale de la isoterma de Hailwood–Horrobin (coeficientes de Simpson, 1973) a la T y HR del escenario. h_m se estima con una correlación de Sherwood (Churchill–Bernstein) y se convierte a base M.
+M(r,z,t) es contenido de humedad en base seca [kg agua/kg madera seca]. M_eq sale de la isoterma de Hailwood–Horrobin (coeficientes de Simpson, 1973) a la T y HR del escenario. h_m se estima con una correlación de Sherwood (Churchill–Bernstein) y se convierte a base M.
 
 **Indicador:** t_25, el primer instante en que la humedad media del leño baja de 0,25 kg/kg.
 
@@ -64,19 +64,27 @@ M(r,z,t) es contenido de humedad en base seca [kg agua / kg madera seca]. M_eq s
 
 ## 8 Parámetros
 
-| Parámetro | Símbolo | Valor | Unidad | Fuente |
+| Variable | Significado | Valor base | Unidad | Fuente |
 |---|---|---|---|---|
-| Radio | R | 0,075 y 0,050 | m | Supuestos |
-| Largo | L | 0,30 | m | Supuestos |
-| Densidad básica | ρ_s | 514 | kg/m3 | [5] |
-| Humedad inicial | M_0 | 1,20 | kg/kg  | [5] |
-| Difusividad efectiva | D | 2,30·10⁻⁹ | m²/s | [6]|
-| Humedad objetivo | M_obj | 0,25 | kg/kg | [3] |
-| T y HR, enero | T, HR | 22,2; 50 % | °C; – | [7] |
-| T y HR, julio | T, HR | 8,2; 83 % | °C; – | [7] |
-| Viento, enero / julio | u | 2,4837 / 1,3221 | m/s | [14] |
-| Difusividad vapor–aire | D_AB | 2,614·10⁻⁵ | m²/s | [13] |
-| Viscosidad cinemática del aire | nu | 1,525·10⁻⁵ | m²/s | [13] |
+| M | Contenido de humedad | – | kg/kg | – |
+| M_media | Humedad media del leño | – | kg/kg | – |
+| M_max25 | Humedad máxima en el leño en t_25 | – | kg/kg | – |
+| M_0 | Humedad inicial | 1,20 | kg/kg | [5] |
+| M_eq | Humedad de equilibrio con el aire | 0,0919 (enero) y 0,1753 (julio) | kg/kg | [8] |
+| t_25 | Tiempo para llegar a M_max25 = 0,25 | – | s | [3] |
+| R | Radio del leño | 0,075 y 0,050 | m | supuesto |
+| d | Diámetro del leño | 0,15 y 0,10 | m | supuesto |
+| L | Largo del leño | 0,30 | m | supuesto |
+| rho_s | Densidad básica | 514 | kg/m³ | [5] |
+| D | Difusividad efectiva de humedad | 2,30*10**-9 | m²/s | [6] |
+| h_m | Coeficiente de transferencia de masa | - | m/s | [12] |
+| m_agua | Masa de agua en el leño | – | kg | – |
+| T | Temperatura del aire | 22,2 (enero) y 8,2 (julio) | °C | [7] |
+| HR | Humedad relativa del aire | 0,50 (enero) y 0,83 (julio) | – | [7] |
+| u | Velocidad del viento | 2,4837 (enero) y 1,3221 (julio) | m/s | [14] |
+| D_AB | Difusividad del vapor de agua en aire | 2,614*10**-5 | m²/s | [13] |
+| nu | Viscosidad cinemática del aire | 1,525*10**-5 | m²/s | [13] |
+| dt | Paso de tiempo | - | s | - |
 
 ## 9 Declaración de uso de IA
 
