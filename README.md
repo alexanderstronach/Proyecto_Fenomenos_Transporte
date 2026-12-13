@@ -84,13 +84,9 @@ Ocupando para simplicar los términos βᵣ = 2·Δr·hₘ / D y β_z = 2·Δz·
 
 ### 4.4 Estabilidad
 
-Para que un sistema 2-D sea estable deberá cumplir que su numero de fourier cumplar ciertas condiciones en ambas celdas (z y r):
+Para que un sistema 2-D sea estable deberá cumplir que su numero de fourier cumplar ciertas condiciones en ambas celdas (z y r) y ssando Δt = 0,9 * Δt_max
 
-DΔt/Δr² + DΔt/Δz² ≤ 1/2
-
-Usando Δt = 0,9 * Δt_max
-
-Δt_max = 1/(2D/Δr²)+(2D/Δz²)
+![](Fotos/Estabilidad.png)
 
 ### 4.5 Humedad media y t_25
 
