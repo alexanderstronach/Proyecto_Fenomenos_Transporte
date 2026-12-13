@@ -14,12 +14,12 @@ from scipy.special import j0, j1
 ## Se pasa el T_C de °C a F
 def humedad_equilibrio(T_C, HR): 
     F = T_C*9.0/5.0 + 32.0
-    W = 330.0 + 0.452*T + 0.00415*T**2
-    K = 0.791 + 4.65e-4*T - 1.34*10**-6*T**2
-    K1 = 6.34 + 7.75e-4*T - 9.3*10**-5*T**2
-    K2 = 1.09 + 2.84e-2*T - 9.04*10**-5*T**2
+    W = 330.0 + 0.452*F + 0.00415*T**2
+    K = 0.791 + 4.65e-4*F - 1.34*10**-6*T**2
+    K1 = 6.34 + 7.75e-4*F - 9.3*10**-5*T**2
+    K2 = 1.09 + 2.84e-2*F - 9.04*10**-5*T**2
     termino1 = K*HR/(1.0 - K*HR)
-    termino2 = (K1*K*HR + 2.0*K1*K2*K**2*HR**2) / (1.0 + K1*K*h + K1*K2*K**2*HR**2)
+    termino2 = (K1*K*HR + 2.0*K1*K2*K**2*HR**2) / (1.0 + K1*K*HR + K1*K2*K**2*HR**2)
     return (1800.0/W)*(termino1 + termino2)/100.0
 
 ## 1.2 Coeficiente de transferencia de masa efectivo (base M)
@@ -32,7 +32,7 @@ def humedad_equilibrio(T_C, HR):
 ## HR: Humedad relativa [Fraccion]
 ## nu: Viscosidad cinemática del aire [m**2/s]
 ## D_AB: Difusividad vapor–aire [m**2/s]
-    def h_masa_efectivo(T_C, HR, u, d, rho_s):
+def h_masa_efectivo(T_C, HR, u, d, rho_s):
     D_AB = 2.614*10**-5
     nu = 1.525*10**-5
     Re = u*d/nu
@@ -84,11 +84,11 @@ def humedad_media(M, r_grilla, dr, dz, R, L):
 ## rho_s: Densidad de la madera seca [kg/m**3]
 ## sellado: True si las caras de corte no intercambian agua
 def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False): 
-    Q_manto = 2*np.pi*R * rho_s*hm * trapecio(M[-1, :] - M_eq, dz)
+    Q_manto = 2*np.pi*R * rho_s*h_m * trapecio(M[-1, :] - M_eq, dz)
     if sellado:
         Q_cara = 0
     else:
-        Q_cara = 2*np.pi * rho_s*hm * trapecio((M[:, 0] - M_eq)*r_grilla, dr)    # Agua que sale por una cara de corte
+        Q_cara = 2*np.pi * rho_s*h_m * trapecio((M[:, 0] - M_eq)*r_grilla, dr)    # Agua que sale por una cara de corte
     return 2*(Q_manto + Q_cara)        # Multiplicamos por 2 ya que el dominio es la mitad del leño
 
 
@@ -110,7 +110,6 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 ## M_obj: Humedad objetivo [kg/kg]
 ## sellado: True -> caras de corte sin intercambio
 ## guardar: Cada cuantos pasos guardar M(r,z)
-def resol 
 def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, guardar=None):  
     ## Creacion de la grilla
     r = np.linspace(0, R, Nr)    
@@ -123,7 +122,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
         raise ValueError("dt = %.0f s es inestable, el máximo es %.0f s" % (dt, dt_max(D, dr, dz)))
     
     ## Radio de los nodos interiores para 2-D
-    r_int = r_grilla[1:-1, None]
+    r_int = r[1:-1, None]
 
     ## Condiciones de borde para grillas
     def condiciones_borde(M):
@@ -146,8 +145,8 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     ## Iteración FCTS
     t = 0
     t_lista = [0] 
-    M_media_lista = [humedad_media(M, r_grilla, dr, dz, R, L)]
-    Q_lista = [flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado)]
+    M_med_lista = [humedad_media(M, r, dr, dz, R, L)]
+    Q_lista = [flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado)]
     t_vec = []
     M_num = []
     t_25 = np.nan    
@@ -166,26 +165,26 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
         t += dt
 
         # Cantidades de interés
-        M_media = humedad_media(M, r_grilla, dr, dz, R, L)
+        M_med = humedad_media(M, r, dr, dz, R, L)
         t_lista.append(t)
-        M_media_lista.append(M_media)
-        Q_lista.append(flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado))
+        M_med_lista.append(M_med)
+        Q_lista.append(flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado))
 
         if write_interval and (t % write_interval) < 0.9*dt:
             M_num.append(np.copy(M))
             t_vec.append(t)
 
-        if np.isnan(t25) and M_media <= M_obj:
-            f = (M_media_lista[-2] - M_obj)/(M_media_lista[-2] - M_media)
+        if np.isnan(t25) and M_med <= M_obj:
+            f = (M_med_lista[-2] - M_obj)/(M_med_lista[-2] - M_med)
             t25 = t - dt + f*dt
             M_t25 = (1 - f)*M_old + f*M
             M_max25 = M_t25.max()
 
     ## Convertimos las listas en vectores
     t_lista = np.array(t_lista)
-    M_media_lista = np.array(M_media_lista)
+    M_med_lista = np.array(M_med_lista)
 
-    return dict(t=t_lista, M_media=M_media_lista, t_25=t_25, M_max25=M_max25, M_t25=M_t25, m_agua=rho_s*V*M_media_lista, Q_agua=np.array(Q_lista), r_grilla=r_grilla, z_grilla=z_grilla, M_num=M_num, t_vec=t_vec)
+    return dict(t=t_lista, M_med=M_med_lista, t_25=t_25, M_max25=M_max25, M_t25=M_t25, m_agua=rho_s*V*M_med_lista, Q_agua=np.array(Q_lista), r_grilla=r, z_grilla=z, M_num=M_num, t_vec=t_vec)
 
 
 #3  Solución analítica para validar solver
