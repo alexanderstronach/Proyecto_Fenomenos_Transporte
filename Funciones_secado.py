@@ -110,7 +110,7 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 ## M_obj: Humedad objetivo [kg/kg]
 ## sellado: True -> caras de corte sin intercambio
 ## guardar: Cada cuantos pasos guardar M(r,z)
-def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, write_interval=None, rho_s=514.0):
+def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, guardar=None, rho_s=514.0):
     ## Creacion de la grilla
     r = np.linspace(0, R, Nr)    
     z = np.linspace(0, L/2, Nz)    
