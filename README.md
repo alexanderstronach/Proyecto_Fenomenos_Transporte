@@ -56,7 +56,7 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_eq sal
 
 ## 4 Metodo numerico
 
-El método numérico utilizado es de diferencias finitas con FCTS y será especificado cada paso en esta sección
+El método numérico utilizado es de diferencias finitas con FTCS y será especificado cada paso en esta sección
 
 ### 4.1 Grilla
 
@@ -66,13 +66,13 @@ En este caso la humedad se guarda en una matriz M[i,j] que se usará para todas 
 
 ### 4.2 Nodos interiores (FTCS)
 
-Cálculo de los nodos interiores se realizará con FCTS y será valido para 1 ≤ i ≤ N_r - 2 y 1 ≤ j ≤ N_z - 2, diferencias centradas en el espacio y hacia adelante en el tiempo, con el superíndice n para el tiempo:
+Cálculo de los nodos interiores se realizará con FTCS y será valido para 1 ≤ i ≤ N_r - 2 y 1 ≤ j ≤ N_z - 2, diferencias centradas en el espacio y hacia adelante en el tiempo, con el superíndice n para el tiempo:
 
 ![](Fotos/Nodos_Interiores.png)
 
 ### 4.3 Condiciones de borde
 
-Luego de cada paso por un nodo interior se va a tener que corregir con diferencias de segundo orden ya que la FCTS solo se aplica en nodos interiores, así asegurando que en cada instante se cumplan todas las condiciones de borde.
+Luego de cada paso por un nodo interior se va a tener que corregir con diferencias de segundo orden ya que la FTCS solo se aplica en nodos interiores, así asegurando que en cada instante se cumplan todas las condiciones de borde.
 
 | CB | Discretización | Despejando |
 |---|---|---|
