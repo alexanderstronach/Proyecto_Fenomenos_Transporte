@@ -41,7 +41,7 @@ def graficar_perfil(r, ruta, titulo):
     RR, ZZ = np.meshgrid(r['r_grilla']*100, r['z_grilla']*100, indexing='ij')
     fig, ax = plt.subplots(figsize=[5.5, 4.5])
     cpf = ax.contourf(RR, ZZ, r['M_t25']*100, 20, cmap='cividis')
-    fig.colorbar(cpf, ax=ax, label='$M$ / % b.s.')
+    fig.colorbar(cpf, ax=ax, label='M')
     ax.set_xlabel('$r$ [cm]   ($r=R$)', size=11)
     ax.set_ylabel('$z$ [cm]   ($z=0$)', size=11)
     ax.set_title(titulo, fontsize=11)
