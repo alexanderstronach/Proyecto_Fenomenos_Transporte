@@ -139,7 +139,7 @@ Utilizando la grilla de 49 × 73 nodos y Δt = 0,9*Δt_max y 30 días simulados.
 
 Por el otro lado tenemos el perfil de la humedad por el leño
 
-![](Fotos/curvas.png)
+![](Fotos/perfil.png)
 
 
 ## 8 Parámetros
