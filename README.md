@@ -56,7 +56,7 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_eq sal
 
 ## 4 Metodo numerico
 
-El solver numérico que se utilizará será aplicado con la ecuación de FCTS, diferencias finitas centradas de segundo orden y diferencias de segundo orden hacia atras y atras para los bordes.
+El método numérico utilizado es de diferencias finitas con FCTS y será especificado cada paso en esta sección
 
 ### 4.1 Grilla
 
