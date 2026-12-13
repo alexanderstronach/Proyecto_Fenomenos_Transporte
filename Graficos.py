@@ -1,17 +1,15 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle, Ellipse, FancyArrowPatch
 
 DIA = 86400.0
 
 ## colores usados en todas las figuras
-color_aire = '#4d4d4d'
 color_enero = '#b2182b'
 color_julio = '#2166ac'
 
 #1. Gráfico de humedad media en el tiempo
 
-## Grafico con en el tiempo de los 4 casos estudiados, 
+## Grafico con el tiempo de los 4 casos estudiados
 ## resultados: Resultados de modelo numerico 
 ## M_obj: Humedad objetivo [kg/kg]
 ## ruta: Archivo donde se guarda la figura
@@ -20,10 +18,10 @@ def graficar_curvas(resultados, ruta, M_obj=0.25):
     for (mes, d), r in resultados.items():
         color = color_enero if mes == 'Enero' else color_julio
         ls = '-' if d > 0.12 else '--'
-        ax.plot(r['t']/DIA, r['$M_media$']*100, color=color, ls=ls, lw=2, label=f'{mes}, $d$ = {d*100:.0f} cm')
+        ax.plot(r['t']/DIA, r['M_med']*100, color=color, ls=ls, lw=2, label=f'{mes}, $d$ = {d*100:.0f} cm')
     ax.axhline(M_obj*100, color='k', lw=1)
-    ax.set_xlabel('Tiempo $t$ [días]', size=11)
-    ax.set_ylabel(r'Humedad media $M_media$  [%]', size=11)
+    ax.set_xlabel('Tiempo t [días]', size=11)
+    ax.set_ylabel(r'Humedad media M_med  [%]', size=11)
     ax.set_ylim(0, None)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=9)
@@ -33,15 +31,15 @@ def graficar_curvas(resultados, ruta, M_obj=0.25):
 
 #2. Grafico del perfil de humedad M al llegar a humedad objetivo
 
-## Grafica la humedad de toda la grilla para analizar los porcentajes de humedad en cada sctor del leño
+## Grafica la humedad de toda la grilla para analizar los porcentajes de humedad en cada sector del leño
 ## r: Resultado de resolver
 ## ruta: Archivo donde se guarda la figura
 ## titulo: Título del gráfico
 def graficar_perfil(r, ruta, titulo):
-    RR, ZZ = np.meshgrid(r['r_grilla']*100, r['z_grilla']*100, indexing='ij')
+    RR, ZZ = np.meshgrid(r['r']*100, r['z']*100, indexing='ij')
     fig, ax = plt.subplots(figsize=[5.5, 4.5])
     cpf = ax.contourf(RR, ZZ, r['M_t25']*100, 20, cmap='cividis')
-    fig.colorbar(cpf, ax=ax, label='M')
+    fig.colorbar(cpf, ax=ax, label='M  [%] ')
     ax.set_xlabel('$r$ [cm]   ($r=R$)', size=11)
     ax.set_ylabel('$z$ [cm]   ($z=0$)', size=11)
     ax.set_title(titulo, fontsize=11)
