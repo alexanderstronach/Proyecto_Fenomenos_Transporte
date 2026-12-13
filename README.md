@@ -61,7 +61,8 @@ El método numérico utilizado es de diferencias finitas con FCTS y será especi
 ### 4.1 Grilla
 
 Se realizará un grilla con los ejes z y r para realizar los calculos necesrios.
-Tendremos r = np.linspace(0, R, Nr) y z = np.linspace(0, L/2, Nz), con Δr = R/(N_r-1) y Δz = (L/2)/(N_z-1). En este caso la humedad se guarda en una matriz M[i,j] que se usará para todas las ecuaciones siguientes.
+Tendremos r = np.linspace(0, R, Nr) y z = np.linspace(0, L/2, Nz), con Δr = R/(N_r-1) y Δz = (L/2)/(N_z-1). 
+En este caso la humedad se guarda en una matriz M[i,j] que se usará para todas las ecuaciones siguientes.
 
 ### 4.2 Nodos interiores (FTCS)
 
@@ -98,6 +99,28 @@ El valor de t_25 es el instante donde llegamos a nuestra humedad promedio desead
 
 ## 5 Independencia de grilla y validación
 
+Para probar la independencia de la grilla y su validación se utilizará el caso de enero con un diámetro d = 15cm.
+Se compara el t_25 de cada grilla y su cambio relativo de uno con otro, verificando la disminución y parentesco entre las grillas mientras se van haciendo cada vez mas finas
+
+| Nodos N_r y N_z | Δt [s] | t_25 [dias] | Cambio relativo |
+|---|---|---|---|
+| 13 × 19 | 4891 | 6,3586 | – |
+| 25 × 37 | 1223 | 6,4101 | 0,805 % |
+| 49 × 73 | 306 | 6,4231 | 0,201 % |
+| 97 × 145 | 76 | 6,4263 | 0,050 % |
+
+![](Fotos/Grilla.png)
+
+**Analizis de grilla**
+
+Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,2% pero estaríamos mas que duplicando su tiempo de proceso.
+
+![](Fotos/Validacion.png)
+
+
+**Validación**
+
+Al comparar
 
 ## 6 Ejecución del codigo
 
