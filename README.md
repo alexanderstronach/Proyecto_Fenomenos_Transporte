@@ -71,16 +71,25 @@ Cálculo de los nodos interiores se realizará con FCTS y será valido para 1 �
 
 ### 4.3 Condiciones de borde
 
+Luego de cada paso por un nodo interior se va a tener que corregir con diferencias de segundo orden ya que la FCTS solo se aplica en nodos interiores, así asegurando que en cada instante se cumplan todas las condiciones de borde.
 
+| CB | Discretización | Despejando |
+|---|---|---|
+| CB1 | (−3*M₀,ⱼ + 4*M₁,ⱼ − M₂,ⱼ)/(2*Δr) = 0 |  M₀,ⱼ = (4*M₁,ⱼ − M₂,ⱼ) / 3 |
+| CB2| −D*(3*Mₙ,ⱼ − 4*Mₙ₋₁,ⱼ + Mₙ₋₂,ⱼ)/(2*Δr) = hₘ*(Mₙ,ⱼ − M_eq) | Mₙ,ⱼ = (4*Mₙ₋₁,ⱼ − Mₙ₋₂,ⱼ + βᵣ*M_eq)/(3 + βᵣ) |
+| CB3| D*(−3*Mᵢ,₀ + 4·Mᵢ,₁ − Mᵢ,₂)/(2*Δz) = hₘ*(Mᵢ,₀ − M_eq) | Mᵢ,₀ = (4*Mᵢ,₁ − Mᵢ,₂ + β_z*M_eq)/(3 + β_z) |
+| CB4 | (3·Mᵢ,ₙ − 4·Mᵢ,ₙ₋₁ + Mᵢ,ₙ₋₂)/(2*Δz) = 0 | Mᵢ,ₙ = (4*Mᵢ,ₙ₋₁ − Mᵢ,ₙ₋₂)/3 |
+
+Ocupando para simplicar los términos βᵣ = 2·Δr·hₘ / D y β_z = 2·Δz·hₘ / D.
 
 ### 4.4 Estabilidad
 
 
 ### 4.5 Humedad media y t_25
 
+La humedad media se calcula con la regla trapezoidal, ponderando por r:
 
-### 4.6 Por qué este método
-
+El valor de t_25 es el instante donde llegamos a nuestra humedad promedio deseado la cual es M_med ≤ 0,25
 
 ## 5 Independencia de grilla y validación
 
@@ -89,7 +98,7 @@ Cálculo de los nodos interiores se realizará con FCTS y será valido para 1 �
 
 ## 7.Resultados
 
-Utilizando la grilla de 49 × 73 nodos,Δt = 0,9 y 30 días simulados.
+Utilizando la grilla de 49 × 73 nodos,Δt = 0,9*Δt_max y 30 días simulados.
 
 | Mes | d [cm] | Sh | h_m [m/s] | t_25 [dias] |
 |---|---|---|---|---|
@@ -125,7 +134,7 @@ Utilizando la grilla de 49 × 73 nodos,Δt = 0,9 y 30 días simulados.
 
 ## 9 Declaración de uso de IA
 
-Se utilizó la ayuda de Claude (Anthropic) para apoyar en la escritura y corrección del código en jupyter, generar el esquema del sistema, generar las fotos del esquema del sistema y ordenar parte del README.
+Se utilizó la ayuda de Claude (Anthropic) para apoyar en la escritura y corrección del código en jupyter y python generar las fotos estructurada y ordenar parte del README para facilitar la comprensión del modelo por parte del lector.
 
 ## 10 Referencias
 [1] Ministerio del Medio Ambiente, "Decreto Supremo N.º 49/2015. Plan de Descontaminación Atmosférica para las comunas de Talca y Maule," Biblioteca del Congreso Nacional de Chile, 2016.
