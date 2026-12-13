@@ -135,6 +135,9 @@ Utilizando la grilla de 49 × 73 nodos y Δt = 0,9*Δt_max y 30 días simulados.
 | Julio | 15 | 57,36 | 3,99*10⁻⁷ | 11,32 |
 | Julio | 10 | 45,83 | 4,78*10⁻⁷ | 5,64 |
 
+![](Fotos/curvas.png)
+
+Por el otro lado tenemos el perfil de la humedad por el leño 
 
 
 ## 8 Parámetros
