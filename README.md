@@ -91,6 +91,7 @@ Para que un sistema 2-D sea estable deberá cumplir que su numero de fourier cum
 ### 4.5 Humedad media y t_25
 
 La humedad media se calcula con la regla trapezoidal, ponderando por r:
+
 ![](Fotos/Humedad_Media.png)
 
 El valor de t_25 es el instante donde llegamos a nuestra humedad promedio deseado la cual es M_med ≤ 0,25
