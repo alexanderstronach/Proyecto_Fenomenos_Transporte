@@ -67,7 +67,7 @@ Tendremos r = np.linspace(0, R, Nr) y z = np.linspace(0, L/2, Nz), con Δr = R/(
 
 Cálculo de los nodos interiores se realizará con FCTS y será valido para 1 ≤ i ≤ N_r - 2 y 1 ≤ j ≤ N_z - 2, diferencias centradas en el espacio y hacia adelante en el tiempo, con el superíndice n para el tiempo:
 
-![](Fotos/Nodos_Interiores)
+![](Fotos/Nodos_Interiores.png)
 
 ### 4.3 Condiciones de borde
 
