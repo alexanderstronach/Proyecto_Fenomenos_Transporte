@@ -6,7 +6,7 @@ Integrantes: Francisca Pozo Parot, Cristina Undurraga Errázuriz, Alexander Stro
 
 ## 1 Descripción de proyecto
 
-La leña es una de las principales fuentes de calefacción residencial en el centro-sur de Chile, y aunque traiga problemas ambientales, es indispensable para vivir en estos lugares. En Talca (lugar el cual se va a realizar este analisis), la combustión residencial de leña es la principal fuente calor pero también de material particulado fino MP2,5 el cual es dañino y la calidad del aire. 
+La leña es una de las principales fuentes de calefacción residencial en el centro-sur de Chile, y aunque traiga problemas ambientales, es indispensable para vivir en estos lugares. En Talca (lugar el cual se va a realizar este analisis), la combustión residencial de leña es la principal fuente calor pero también de material particulado fino MP2,5 el cual es dañino y la calidad del aire.
 
 Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y la combustión es incompleta, perdiendo eficiencia en este combustible si queremos calentar nuestor entorno. Un calefactor de doble cámara emite el doble de MP2,5 con leña de 40 % de humedad que con leña de 25 % [2], es por eso que es tan importante utilizar madera seca para combustión. Por eso la NCh 2907 y el Ministerio de Energía definen como leña seca la que tiene 25 % de humedad o menos [3].
 
@@ -56,7 +56,33 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_eq sal
 
 ## 4 Metodo numerico
 
+El solver numérico que se utilizará será aplicado con la ecuación de FCTS, diferencias finitas centradas de segundo orden y diferencias de segundo orden hacia atras y atras para los bordes.
+
+### 4.1 Grilla
+
+Se realizará un grilla con los ejes z y r para realizar los calculos necesrios.
+Tendremos r = np.linspace(0, R, Nr) y z = np.linspace(0, L/2, Nz), con Δr = R/(N_r-1) y Δz = (L/2)/(N_z-1). En este caso la humedad se guarda en una matriz M[i,j] que se usará para todas las ecuaciones siguientes.
+
+### 4.2 Nodos interiores (FTCS)
+
+Cálculo de los nodos interiores se realizará con FCTS y será valido para 1 ≤ i ≤ N_r - 2 y 1 ≤ j ≤ N_z - 2, diferencias centradas en el espacio y hacia adelante en el tiempo, con el superíndice n para el tiempo:
+
+![](Fotos/Nodos_Interiores.png)
+
+### 4.3 Condiciones de borde
+
+
+### 4.4 Estabilidad
+
+
+### 4.5 Humedad media y t_25
+
+
+### 4.6 Por qué este método
+
+
 ## 5 Independencia de grilla y validación
+
 
 ## 6 Ejecución del codigo
 
