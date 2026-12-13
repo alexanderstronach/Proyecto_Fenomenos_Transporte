@@ -5,7 +5,7 @@ from scipy.optimize import brentq
 from scipy.special import j0, j1
 
 
-# 1. DEFINCION DE PROPIEDADES
+# 1. DEFINICION DE PROPIEDADES
 
 ## 1.1 Humedad de equilibrio (Realizada con isoterma de sorción Hailwood-Horrobin)
 
@@ -41,7 +41,7 @@ def h_masa_efectivo(T_C, HR, u, d, rho_s):
     h_aire = Sh*D_AB/d
     p_sat = 610.94*np.exp(17.625*T_C/(T_C + 243.04))    #Densidad de vapor saturado [kg/m3] (Magnus + gas ideal)
     rho_v_sat = p_sat*0.018015/(8.314*(T_C + 273.15))
-    dM_dHR = (humedad_equilibrio(T_C, min(HR + 0.05, 0.99)) - humedad_equilibrio(T_C, max(HR - 0.05, 0.01))) / 0.1    #Comando para manetner HR dentro de 0 y 1
+    dM_dHR = (humedad_equilibrio(T_C, min(HR + 0.05, 0.99)) - humedad_equilibrio(T_C, max(HR - 0.05, 0.01))) / 0.1    #Comando para mantener HR dentro de 0 y 1
     return h_aire*rho_v_sat/(rho_s*dM_dHR), Sh
 
 
@@ -94,7 +94,7 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 
 ##2.2 Función principal
 
-## Resuelve problema con FCTS
+## Resuelve problema con FTCS
 ## Retorna dict con: t [s], M_med, t_25 [s], M_max25 , campo_25, m_agua [kg], Q_agua [kg/s], r, z y campos guardados.
 ## R: Radio total del leño [m]
 ## L: Largo total del leño [m]
@@ -103,13 +103,13 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
 ## M_obj: Humedad objetiva a la que queremos llegar [kg/kg]
-## Nr: Numero de celdas en eje r [m]
-## Nz: Numero de celdas en eje z [m]
-## dt: Tiempo pasado [s]
+## Nr: Numero de celdas en eje r
+## Nz: Numero de celdas en eje z
+## dt: Paso del tiempo [s]
 ## t_fin: Tiempo final de la simulacion [s]
-## M_obj: Humedad objetivo [kg/kg]
 ## sellado: True -> caras de corte sin intercambio
-## guardar: Cada cuantos pasos guardar M(r,z)
+## guardar: Cada cuantos segundos guardar M(r,z)
+## rho_s: 
 def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, guardar=None, rho_s=514.0):
     ## Creacion de la grilla
     r = np.linspace(0, R, Nr)    
@@ -117,7 +117,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     dr = R/(Nr - 1)    
     dz = (L/2)/(Nz - 1)
 
-   ## Criterio de estabilidad de FCTS
+   ## Criterio de estabilidad de FTCS
     if dt > dt_max(D, dr, dz):
         raise ValueError("dt = %.0f s es inestable, el máximo es %.0f s" % (dt, dt_max(D, dr, dz)))
     
@@ -142,7 +142,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     M = condiciones_borde(M)    #Humedad inicial uniforme en todo el leño
     V = np.pi*R**2*L    # Volumen leño
 
-    ## Iteración FCTS
+    ## Iteración FTCS
     t = 0
     t_lista = [0] 
     M_med_lista = [humedad_media(M, r, dr, dz, R, L)]
@@ -184,7 +184,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     t_lista = np.array(t_lista)
     M_med_lista = np.array(M_med_lista)
 
-    return dict(t=t_lista, M_med=M_med_lista, t_25=t_25, M_max25=M_max25, M_t25=M_t25, m_agua=rho_s*V*M_med_lista, Q_agua=np.array(Q_lista), r_grilla=r, z_grilla=z, M_num=M_num, t_vec=t_vec)
+    return dict(t=t_lista, M_med=M_med_lista, t_25=t_25, M_max25=M_max25, M_t25=M_t25, m_agua=rho_s*V*M_med_lista, Q_agua=np.array(Q_lista), r=r, z=z, M_num=M_num, t_vec=t_vec)
 
 
 #3  Solución analítica para validar solver
