@@ -76,14 +76,14 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_eq sal
 | d | Diámetro del leño | 0,15 y 0,10 | m | supuesto |
 | L | Largo del leño | 0,30 | m | supuesto |
 | rho_s | Densidad básica | 514 | kg/m³ | [5] |
-| D | Difusividad efectiva de humedad | 2,30*10**-9 | m²/s | [6] |
+| D | Difusividad efectiva de humedad | 2,30·10⁻⁹ | m²/s | [6] |
 | h_m | Coeficiente de transferencia de masa | - | m/s | [12] |
 | m_agua | Masa de agua en el leño | – | kg | – |
 | T | Temperatura del aire | 22,2 (enero) y 8,2 (julio) | °C | [7] |
 | HR | Humedad relativa del aire | 0,50 (enero) y 0,83 (julio) | – | [7] |
 | u | Velocidad del viento | 2,4837 (enero) y 1,3221 (julio) | m/s | [14] |
-| D_AB | Difusividad del vapor de agua en aire | 2,614*10**-5 | m²/s | [13] |
-| nu | Viscosidad cinemática del aire | 1,525*10**-5 | m²/s | [13] |
+| D_AB | Difusividad del vapor de agua en aire | 2,614·10⁻⁵ | m²/s | [13] |
+| nu | Viscosidad cinemática del aire | 1,525·10⁻⁵ | m²/s | [13] |
 | dt | Paso de tiempo | - | s | - |
 
 ## 9 Declaración de uso de IA
