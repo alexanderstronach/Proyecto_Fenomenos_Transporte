@@ -14,10 +14,10 @@ from scipy.special import j0, j1
 ## Se pasa el T_C de °C a F
 def humedad_equilibrio(T_C, HR): 
     F = T_C*9.0/5.0 + 32.0
-    W = 330.0 + 0.452*F + 0.00415*T**2
-    K = 0.791 + 4.65e-4*F - 1.34*10**-6*T**2
-    K1 = 6.34 + 7.75e-4*F - 9.3*10**-5*T**2
-    K2 = 1.09 + 2.84e-2*F - 9.04*10**-5*T**2
+    W = 330.0 + 0.452*F + 0.00415*F**2
+    K = 0.791 + 4.65e-4*F - 1.34*10**-6*F**2
+    K1 = 6.34 + 7.75e-4*F - 9.3*10**-5*F**2
+    K2 = 1.09 + 2.84e-2*F - 9.04*10**-5*F**2
     termino1 = K*HR/(1.0 - K*HR)
     termino2 = (K1*K*HR + 2.0*K1*K2*K**2*HR**2) / (1.0 + K1*K*HR + K1*K2*K**2*HR**2)
     return (1800.0/W)*(termino1 + termino2)/100.0
@@ -110,7 +110,7 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 ## M_obj: Humedad objetivo [kg/kg]
 ## sellado: True -> caras de corte sin intercambio
 ## guardar: Cada cuantos pasos guardar M(r,z)
-def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, guardar=None):  
+def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, write_interval=None, rho_s=514.0):
     ## Creacion de la grilla
     r = np.linspace(0, R, Nr)    
     z = np.linspace(0, L/2, Nz)    
@@ -170,7 +170,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
         M_med_lista.append(M_med)
         Q_lista.append(flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado))
 
-        if write_interval and (t % write_interval) < 0.9*dt:
+        if guardar and (t % guardar) < 0.9*dt:
             M_num.append(np.copy(M))
             t_vec.append(t)
 
