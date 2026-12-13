@@ -12,7 +12,7 @@ Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y 
 
 **Problema:** El secado natural depende del clima y del tamaño de la leña, y si no se planifica, la leña llega húmeda al invierno, dañando la eficiencia del combustible y la calidad de aire del sector.
 
-**Objetivo:** Calcular el tiempo que tarda un leño de eucalipto en alcanzar 25 % de humedad media (t25) en las condiciones de enero y julio de Talca, para diámetros de 15 y 10 cm, e identificar si quedan zonas húmedas en su interior.
+**Objetivo:** Calcular el tiempo que tarda un leño de eucalipto en alcanzar 25 % de humedad media (t_25) en las condiciones de enero y julio de Talca, para diámetros de 15 y 10 cm, e identificar si quedan zonas húmedas en su interior.
 
 ## 2 Sistema físico y modelo
 
