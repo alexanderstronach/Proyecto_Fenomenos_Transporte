@@ -153,7 +153,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     M_max25 = np.nan    
     M_t25 = None    
 
-    while t < t_max:
+    while t < t_fin:
         M_old = np.copy(M)
         d2M_dr2 = (M_old[2:, 1:-1] - 2*M_old[1:-1, 1:-1] + M_old[:-2, 1:-1])/dr**2
         dM_dr = (M_old[2:, 1:-1] - M_old[:-2, 1:-1])/(2*dr)
@@ -174,9 +174,9 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
             M_num.append(np.copy(M))
             t_vec.append(t)
 
-        if np.isnan(t25) and M_med <= M_obj:
+        if np.isnan(t_25) and M_med <= M_obj:
             f = (M_med_lista[-2] - M_obj)/(M_med_lista[-2] - M_med)
-            t25 = t - dt + f*dt
+            t_25 = t - dt + f*dt
             M_t25 = (1 - f)*M_old + f*M
             M_max25 = M_t25.max()
 
