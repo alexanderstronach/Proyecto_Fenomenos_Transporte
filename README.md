@@ -142,10 +142,14 @@ Este balance se utiliza para verificar que la perdida de agua del leño sea igua
 
 ![](Fotos/ecu_agua.png)
 
+La masa del agua se calcula con m_agua = ρ_s·V·M_med y Q_agua se calcula con la función flujo_agua (Funcion dentro de codigo Funciones_secado). 
 
 ![](Fotos/balance.png)
 
-L
+**Izquierda:** Flujo de agua que sale del leño 
+
+**Derecha:** Agua perdida y flujo integrado en tiempo
+
 ## 6 Ejecución del codigo
 
 Para correr el programa se necesitará pyton 3.10 o superior con las librarias de numpy, matplotlib y scipy (Versiones que estan en Requisitos.txt).
@@ -171,7 +175,7 @@ Para correr el programa se necesitará pyton 3.10 o superior con las librarias d
 
 ## 7.Resultados
 
-Utilizando la grilla de 49 × 73 nodos y Δt = 0,9*Δt_max y 30 días simulados.
+Utilizando la grilla de 49 × 73 nodos, Δt = 0,9*Δt_max y 30 días simulados.
 
 | Mes | d [cm] | Sh | h_m [m/s] | t_25 [dias] |
 |---|---|---|---|---|
