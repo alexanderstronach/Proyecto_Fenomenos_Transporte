@@ -6,9 +6,9 @@ Integrantes: Francisca Pozo Parot, Cristina Undurraga Errázuriz, Alexander Stro
 
 ## 1 Descripción de proyecto
 
-La leña es una de las principales fuentes de calefacción residencial en el centro-sur de Chile, y aunque traiga problemas ambientales, es indispensable para vivir en estos lugares. En Talca (lugar el cual se va a realizar este analisis), la combustión residencial de leña es la principal fuente calor pero también de material particulado fino MP2,5 el cual es dañino y la calidad del aire.
+La leña es una de las principales fuentes de calefacción residencial en el centro-sur de Chile, y aunque traiga problemas ambientales, es indispensable para vivir en estos lugares. En Talca (lugar el cual se va a realizar este análisis), la combustión residencial de leña es la principal fuente calor pero también de material particulado fino MP2,5 el cual es dañino para la salud y la calidad del aire. Para una ciudad que cuenta con un plan de descontaminación atmosférica [1], estos temas son de suma imprtancia.
 
-Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y la combustión es incompleta, perdiendo eficiencia en este combustible si queremos calentar nuestor entorno. Un calefactor de doble cámara emite el doble de MP2,5 con leña de 40 % de humedad que con leña de 25 % [2], es por eso que es tan importante utilizar madera seca para combustión. Por eso la NCh 2907 y el Ministerio de Energía definen como leña seca la que tiene 25 % de humedad o menos [3].
+Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y la combustión es incompleta, perdiendo eficiencia en este combustible si queremos calentar nuestro entorno. Un calefactor de doble cámara emite el doble de MP2,5 con leña de 40 % de humedad que con leña de 25 % [2], es por eso que es tan importante utilizar madera seca para combustión. Por eso la NCh 2907 y el Ministerio de Energía definen como leña seca la que tiene 25 % de humedad o menos [3].
 
 **Problema:** El secado natural depende del clima y del tamaño de la leña, y si no se planifica, la leña llega húmeda al invierno, dañando la eficiencia del combustible y la calidad de aire del sector.
 
@@ -16,13 +16,13 @@ Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y 
 
 ## 2 Sistema físico y modelo
 
-Se modelará un trozo de laño como un cilindro de radio R y largo L, con humedad inicial uniforme M_0, expuesto a aire con temperatura y humedad relativa constantes. El agua difunde hacia la superficie (lateral y extremos) y se pierde al aire.
+Se modelará un trozo de leño como un cilindro de radio R y largo L, con humedad inicial uniforme M_0, expuesto a aire con temperatura y humedad relativa constantes. El agua difunde hacia la superficie (lateral y extremos) y se pierde al aire mediante convección, siendo este un fenómeno de transporte de masa.
 
 Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 
 **Ecuación**:
 
-∂M/∂t = D_ef · (∂²M/∂r² + (1/r) ∂M/∂r + ∂²M/∂z²)
+∂M/∂t = D·(∂²M/∂r² + (1/r)∂M/∂r + ∂²M/∂z²)
 
 **Condiciones:**
 
@@ -34,7 +34,7 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 | r = R | −D_ef ∂M/∂r = h_m (M_sup − M_eq) |
 | z = 0 | D_ef ∂M/∂z = h_m (M_sup − M_eq) |
 
-M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_eq sale de la isoterma de Hailwood–Horrobin [12] a la T y HR del escenario. h_m se estima con una correlación de Sherwood (Churchill–Bernstein) y se convierte a base M.
+M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_sup será la humedad en la superficie del leño. M_eq sale de la isoterma de Hailwood–Horrobin [12] a la T y HR del escenario. h_m se estima con una correlación de Sherwood (Churchill–Bernstein) y se convierte a base M.
 
 **Indicador:** t_25, el primer instante en que la humedad media del leño baja de 0,25 kg/kg.
 
