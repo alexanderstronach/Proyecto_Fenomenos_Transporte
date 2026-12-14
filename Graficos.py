@@ -91,3 +91,27 @@ def graficar_validacion(t, M_num, M_an, ruta, M_obj=0.25, n_p=25):
     plt.tight_layout()
     fig.savefig(ruta, dpi=150)
     return fig
+
+#5. Balance de agua
+
+## Grafica el flujo de agua que sale del leño y compara la masa de agua perdida con la integral del flujo
+## t: Tiempo [s]
+## Q: Flujo de agua que sale del leño [kg/s]
+## perdida: Masa de agua perdida desde t = 0 [kg]
+## integral: Integral en el tiempo del flujo de agua [kg]
+## ruta: Archivo donde se guarda la figura
+def graficar_balance(t, Q, perdida, integral, ruta):
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=[10, 3.6])
+    ax1.plot(t/Dia, Q*1000, color=color_enero, lw=2)
+    ax1.set_xlabel('Tiempo $t$ [días]')
+    ax1.set_ylabel('Flujo saliente $Q$ [g/s]')
+    ax1.grid(alpha=0.3)
+    ax2.plot(t/Dia, perdida, color=color_enero, lw=2, label='Pérdida de masa')
+    ax2.plot(t/Dia, integral, 'k--', lw=1.5, label='Flujo integrado')
+    ax2.set_xlabel('Tiempo $t$ [días]')
+    ax2.set_ylabel('Agua [kg]')
+    ax2.grid(alpha=0.3)
+    ax2.legend()
+    plt.tight_layout()
+    fig.savefig(ruta, dpi=150)
+    return fig
