@@ -80,8 +80,8 @@ def graficar_grilla(mallas, t_25s, ruta):
 def graficar_validacion(t, M_num, M_an, ruta, M_obj=0.25, n_p=25):
     sp = max(1, int(len(t)/n_p))
     fig, ax = plt.subplots(figsize=[5.5, 3.8])
-    ax.plot(t/DIA, M_an*100, 'k', lw=2, label='Analítica')
-    ax.plot(t[::sp]/DIA, M_num[::sp]*100, 'o', color=color_enero, label='Numérica')
+    ax.plot(t/Dia, M_an*100, 'k', lw=2, label='Analítica')
+    ax.plot(t[::sp]/Dia, M_num[::sp]*100, 'o', color=color_enero, label='Numérica')
     ax.axhline(M_obj*100, color='gray', ls=':')
     ax.set_xlabel('Tiempo $t$ [días]')
     ax.set_ylabel(r'$M_{med}$ [%]')
