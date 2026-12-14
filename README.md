@@ -58,8 +58,8 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_sup se
 
 El método numérico utilizado es de diferencias finitas con FTCS [9] y será especificado cada paso en esta sección. Se eligió porque es un método explícito que avanza en el tiempo sin resolver sistemas de ecuaciones, y su error es de segundo orden en el espacio y primer orden en el tiempo, ideal para este problema 2D transiente. 
 
-**Resumen de solver:**
-1. Se crea la grilla y se impone M = M_0 en todos los nodos
+**Resumen del solver:**
+1. Se crea una grilla y se impone M = M_0 en todos los nodos
 2. En cada paso de tiempo se calculan los nodos interiores con FTCS (4.2)
 3. Se corrigen los bordes con las CB discretizadas (4.3)
 4. Se calcula la humedad media M_med y el flujo de agua (4.5)
@@ -67,15 +67,15 @@ El método numérico utilizado es de diferencias finitas con FTCS [9] y será es
 
 ### 4.1 Grilla
 
-Se realizará un grilla con los ejes z y r para realizar los calculos necesrios.
+Se realizará una grilla con los ejes z y r para realizar los calculos necesarios.
 
 Tendremos r = np.linspace(0, R, Nr) y z = np.linspace(0, L/2, Nz), con Δr = R/(N_r-1) y Δz = (L/2)/(N_z-1). 
 
-En este caso la humedad se guarda en una matriz M[i,j] que se usará para todas las ecuaciones siguientes.
+En este caso la humedad se guarda en una matriz M[i,j] (i=r y j=z) que se usará para todas las ecuaciones siguientes.
 
 ### 4.2 Nodos interiores (FTCS)
 
-Cálculo de los nodos interiores se realizará con FTCS y será valido para 1 ≤ i ≤ N_r - 2 y 1 ≤ j ≤ N_z - 2, diferencias centradas en el espacio y hacia adelante en el tiempo, con el superíndice n para el tiempo:
+El cálculo de los nodos interiores se realizará con FTCS y será valido para 1 ≤ i ≤ N_r - 2 y 1 ≤ j ≤ N_z - 2, diferencias centradas en el espacio y hacia adelante en el tiempo, con el superíndice n para el tiempo:
 
 ![](Fotos/Nodos_Interiores.png)
 
@@ -94,7 +94,9 @@ Ocupando para simplicar los términos βᵣ = 2Δrhₘ / D y β_z = 2Δzhₘ / D
 
 ### 4.4 Estabilidad
 
-Para que nuestro FTCS 2-D sea estable deberá cumplir que su numero de fourier cumplir ciertas condiciones en ambas celdas (z y r), despejando la ecuación se obtiene Δt_max. Pero se usará como parámetro Δt = 0,9 * Δt_max ya que si se supera este borde de  Δt_max se llegará a una inestabilidad dando resultados exponencialmente imprecisos y altos. Como el criterio no considera los posibles cambias que pueden generar las condiciones de borde de convección ni el termino cilindrico que tiene una derivada simple en la ecuación gobernante es mejor usar este peuqeñño margen.
+Para que nuestro FTCS 2-D sea estable deberá cumplir que su numero de fourier cumplir ciertas condiciones en ambas celdas (z y r), despejando la ecuación se obtiene Δt_max. Pero se usará como parámetro Δt = 0,9 * Δt_max ya que si se supera este borde de  Δt_max se llegará a una inestabilidad dando resultados exponencialmente imprecisos y altos. Como el criterio no considera los posibles cambias que pueden generar las condiciones de borde de convección ni el termino cilindrico que tiene una derivada simple en la ecuación gobernante es mejor usar este pequeño margen. 
+
+Para el leño de 15 cm que se usará para cumplir tendremos Δt = 306 s.
 
 ![](Fotos/Estabilidad.png)
 
