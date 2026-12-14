@@ -38,7 +38,7 @@ def h_masa_efectivo(T_C, HR, u, d, rho_s):
     h_aire = Sh*D_AB/d
     p_sat = 610.94*np.exp(17.625*T_C/(T_C + 243.04))    #Presion de vapor saturado [Pa]
     rho_v_sat = p_sat*0.018015/(8.314*(T_C + 273.15))    #Densidad de vapor ideal saturado [kg/m3]
-    dM_dHR = (humedad_equilibrio(T_C, HR + 0.05) - humedad_equilibrio(T_C, HR - 0.05)) / 0.1    #Derivada centada
+    dM_dHR = (humedad_equilibrio(T_C, HR + 0.05) - humedad_equilibrio(T_C, HR - 0.05)) / 0.1    #Derivada centrada
     h_m = h_aire*rho_v_sat/(rho_s*dM_dHR)
     return h_m, Sh
 
@@ -92,7 +92,7 @@ def flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
         Q_cara = 2*np.pi * rho_s*h_m * trapecio((M[:, 0] - M_eq)*r, dr)    # Agua que sale por una cara
     return 2*(Q_manto + Q_cara)        # Multiplicamos por 2 ya que el dominio es la mitad del leño
 
-## Integral acumulada en el tiempo con la regla del trapecio para comparar posteriormente con pedrida de agua en balance
+## Integral acumulada en el tiempo con la regla del trapecio para comparar posteriormente con pérdida de agua en balance
 ## f: Vector con los valores de la función en cada tiempo
 ## t: Vector de tiempos [s]
 def integral_acumulada(f, t):
@@ -124,7 +124,7 @@ def condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado):
 ##2.2 Función principal
 
 ## Resuelve problema con FTCS para todos los nodos interiores
-## Retorna dict con: t [s], M_med, t_25 [s], M_max25 , campo_25, m_agua [kg], Q_agua [kg/s], r, z y campos guardados.
+## Retorna dict con: t [s], M_med, t_25 [s], M_max25 , M_t25, m_agua [kg], Q_agua [kg/s], r, z y 
 ## R: Radio total del leño [m]
 ## L: Largo total del leño [m]
 ## D: Difusividad efectiva de humedad [m**2/s]
@@ -208,11 +208,11 @@ def valores_propios(x, Bi):
     return x*j1(x) - Bi*j0(x)
 
 ## Método de bisección para encontrar una raíz de f entre a y b
-## f: Función
 ## a: Extremo inferior de intervalo 
 ## b: Extremo superior del intervalo
+## Bi: Biot de masa
 ## n_iter: Número de iteraciones
-def biseccion(a, b, Bi, n_iter):
+def biseccion(a, b, Bi, n_iter=60):
     for k in range(n_iter):
         c = (a + b)/2
         if valores_propios(a, Bi)*valores_propios(c, Bi) <= 0:
@@ -229,8 +229,7 @@ def biseccion(a, b, Bi, n_iter):
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
 ## n_terminos: Número de términos de la serie
-def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos):
-    n_terminos = 40
+def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos=40):
     Bi = h_m*R/D
     # Recorre x y donde la ecuación cambia de signo, se busca la raíz con bisección
     raices = []
