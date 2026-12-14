@@ -109,13 +109,13 @@ Se compara el t_25 de cada grilla y su cambio relativo de uno con otro, verifica
 | 49 × 73 | 306 | 6,4231 | 0,201 % |
 | 97 × 145 | 76 | 6,4263 | 0,050 % |
 
-![](Fotos/Grilla.png)
+![](Fotos/grilla.png)
 
 **Analizis de grilla**
 
-Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,2% pero estaríamos mas que duplicando su tiempo de proceso.
+Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,05% pero estaríamos mas que duplicando su tiempo de proceso.
 
-![](Fotos/Validacion.png)
+![](Fotos/validacion.png)
 
 
 **Validación**
