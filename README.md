@@ -16,7 +16,7 @@ Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y 
 
 ## 2 Sistema físico y modelo
 
-Se modelará un trozo de leño como un cilindro de radio R y largo L, con humedad inicial uniforme M_0, expuesto a aire con temperatura y humedad relativa constantes. El agua difunde hacia la superficie (lateral y extremos) y se pierde al aire mediante convección, siendo este un fenómeno de transporte de masa.
+Se modelará un trozo de leño como un cilindro de radio R y largo L, con humedad inicial uniforme M_0, expuesto a aire con temperatura y humedad relativa constantes. El agua difunde hacia la superficie (lateral y extremos) y se pierde al aire mediante convección, siendo este un fenómeno de transporte de masa 2D transciente.
 
 Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 
@@ -56,12 +56,21 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_sup se
 
 ## 4 Metodo numerico
 
-El método numérico utilizado es de diferencias finitas con FTCS y será especificado cada paso en esta sección
+El método numérico utilizado es de diferencias finitas con FTCS y será especificado cada paso en esta sección. Se eligió porque este es un método explícito que avanza en el tiempo sin resolver sistemas de ecuaciones, y su error es de segundo orden en el espacio y primer orden en el tiempo, ideal para este problema 2D transicente. 
+
+**Resumen de solver:**
+1. Se crea la grilla y se impone M = M_0 en todos los nodos
+2. En cada paso de tiempo se calculan los nodos interiores con FTCS (4.2)
+3. Se corrigen los bordes con las CB discretizadas (4.3)
+4. Se calcula la humedad media M_med y el flujo de agua (4.5)
+5. Cuando M_med baja de 0,25 se interpola linealmente entre los dos últimos pasos para obtener t_25 y el campo M en ese instante
 
 ### 4.1 Grilla
 
 Se realizará un grilla con los ejes z y r para realizar los calculos necesrios.
+
 Tendremos r = np.linspace(0, R, Nr) y z = np.linspace(0, L/2, Nz), con Δr = R/(N_r-1) y Δz = (L/2)/(N_z-1). 
+
 En este caso la humedad se guarda en una matriz M[i,j] que se usará para todas las ecuaciones siguientes.
 
 ### 4.2 Nodos interiores (FTCS)
@@ -76,12 +85,12 @@ Luego de cada paso por un nodo interior se va a tener que corregir con diferenci
 
 | CB | Discretización | Despejando |
 |---|---|---|
-| CB1 | (−3M₀,ⱼ + 4M₁,ⱼ − M₂,ⱼ)/(2Δr) = 0 |  M₀,ⱼ = (4*M₁,ⱼ − M₂,ⱼ) / 3 |
+| CB1 | (−3M₀,ⱼ + 4M₁,ⱼ − M₂,ⱼ)/(2Δr) = 0 |  M₀,ⱼ = (4M₁,ⱼ − M₂,ⱼ) / 3 |
 | CB2| −D(3Mₙ,ⱼ − 4Mₙ₋₁,ⱼ + Mₙ₋₂,ⱼ)/(2Δr) = hₘ(Mₙ,ⱼ − M_eq) | Mₙ,ⱼ = (4Mₙ₋₁,ⱼ − Mₙ₋₂,ⱼ + βᵣM_eq)/(3 + βᵣ) |
 | CB3| D(−3Mᵢ,₀ + 4Mᵢ,₁ − Mᵢ,₂)/(2Δz) = hₘ(Mᵢ,₀ − M_eq) | Mᵢ,₀ = (4Mᵢ,₁ − Mᵢ,₂ + β_zM_eq)/(3 + β_z) |
 | CB4 | (3Mᵢ,ₙ − 4Mᵢ,ₙ₋₁ + Mᵢ,ₙ₋₂)/(2Δz) = 0 | Mᵢ,ₙ = (4Mᵢ,ₙ₋₁ − Mᵢ,ₙ₋₂)/3 |
 
-Ocupando para simplicar los términos βᵣ = 2·Δr·hₘ / D y β_z = 2·Δz·hₘ / D.
+Ocupando para simplicar los términos βᵣ = 2Δrhₘ / D y β_z = 2Δzhₘ / D
 
 ### 4.4 Estabilidad
 
@@ -99,6 +108,8 @@ El valor de t_25 es el instante donde llegamos a nuestra humedad promedio desead
 
 ## 5 Independencia de grilla y validación
 
+**Independencia de grilla**
+
 Para probar la independencia de la grilla y su validación se utilizará el caso de enero con un diámetro d = 15cm.
 Se compara el t_25 de cada grilla y su cambio relativo de uno con otro, verificando la disminución y parentesco entre las grillas mientras se van haciendo cada vez mas finas
 
@@ -111,7 +122,10 @@ Se compara el t_25 de cada grilla y su cambio relativo de uno con otro, verifica
 
 ![](Fotos/grilla.png)
 
-**Analizis de grilla**
+Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,05% pero estaríamos mas que duplicando su tiempo de proceso.
+
+**Validación**
+
 
 Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,05% pero estaríamos mas que duplicando su tiempo de proceso.
 
