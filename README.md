@@ -6,7 +6,7 @@ Integrantes: Francisca Pozo Parot, Cristina Undurraga Errázuriz, Alexander Stro
 
 ## 1 Descripción de proyecto
 
-La leña es una de las principales fuentes de calefacción residencial en el centro-sur de Chile, y aunque traiga problemas ambientales, es indispensable para vivir en estos lugares. En Talca (lugar el cual se va a realizar este análisis), la combustión residencial de leña es la principal fuente calor pero también de material particulado fino MP2,5 el cual es dañino para la salud y la calidad del aire. Para una ciudad que cuenta con un plan de descontaminación atmosférica [1], estos temas son de suma imprtancia.
+La leña es una de las principales fuentes de calefacción residencial en el centro-sur de Chile, y aunque traiga problemas ambientales, es indispensable para vivir en estos lugares. En Talca (lugar en el cual se realiza este análisis), la combustión residencial de leña es la principal fuente calor, pero también de material particulado fino MP2,5 el cual es dañino para la salud y la calidad del aire. Para una ciudad que cuenta con un Plan de Descontaminación Atmosférica [1], estos temas son de suma importancia.
 
 Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y la combustión es incompleta, perdiendo eficiencia en este combustible si queremos calentar nuestro entorno. Un calefactor de doble cámara emite el doble de MP2,5 con leña de 40 % de humedad que con leña de 25 % [2], es por eso que es tan importante utilizar madera seca para combustión. Por eso la NCh 2907 y el Ministerio de Energía definen como leña seca la que tiene 25 % de humedad o menos [3].
 
@@ -16,7 +16,7 @@ Cuando la leña está húmeda, parte de la energía se gasta en evaporar agua y 
 
 ## 2 Sistema físico y modelo
 
-Se modelará un trozo de leño como un cilindro de radio R y largo L, con humedad inicial uniforme M_0, expuesto a aire con temperatura y humedad relativa constantes. El agua difunde hacia la superficie (lateral y extremos) y se pierde al aire mediante convección, siendo este un fenómeno de transporte de masa 2D transciente.
+Se modelará un trozo de leño como un cilindro de radio R y largo L, con humedad inicial uniforme M_0, expuesto a aire con temperatura y humedad relativa constantes. El agua difunde hacia la superficie (lateral y extremos) y se pierde al aire mediante convección, siendo este un fenómeno de transporte de masa 2D transiente.
 
 Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 
@@ -31,8 +31,8 @@ Se simula un cuarto del corte axial (0 ≤ r ≤ R, 0 ≤ z ≤ L/2).
 | t = 0 | M = M_0 |
 | r = 0 | ∂M/∂r = 0 |
 | z = L/2 | ∂M/∂z = 0 |
-| r = R | −D_ef ∂M/∂r = h_m (M_sup − M_eq) |
-| z = 0 | D_ef ∂M/∂z = h_m (M_sup − M_eq) |
+| r = R | −D ∂M/∂r = h_m (M_sup − M_eq) |
+| z = 0 | D ∂M/∂z = h_m (M_sup − M_eq) |
 
 M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_sup será la humedad en la superficie del leño. M_eq sale de la isoterma de Hailwood–Horrobin [12] a la T y HR del escenario. h_m se estima con una correlación de Sherwood (Churchill–Bernstein) y se convierte a base M.
 
@@ -50,13 +50,13 @@ M(r,z,t) es contenido de humedad en base seca (kg agua/kg madera seca). M_sup se
 
 ![](Fotos/esquema_sistema.png)
 
-**Izquierda:** Las flechas azules son el agua que sale por todo el leño, y la zona verde es el cuarto que se simula en el modelo.
+**Izquierda:** Las flechas azules son el agua que sale por todo el leño, y la zona verde es la parte que se simula en el modelo.
 
-**Derecha:** Ecuación gobernante, la condición inicial y las cuatro condiciones de borde. Las fronteras azules intercambian agua con el aire y las grises son los ejes simetría.
+**Derecha:** Ecuación gobernante, la condición inicial y las cuatro condiciones de borde. Las fronteras azules intercambian agua con el aire y las grises son los ejes de simetría.
 
-## 4 Metodo numerico
+## 4 Metodo numérico
 
-El método numérico utilizado es de diferencias finitas con FTCS y será especificado cada paso en esta sección. Se eligió porque este es un método explícito que avanza en el tiempo sin resolver sistemas de ecuaciones, y su error es de segundo orden en el espacio y primer orden en el tiempo, ideal para este problema 2D transicente. 
+El método numérico utilizado es de diferencias finitas con FTCS [9] y será especificado cada paso en esta sección. Se eligió porque es un método explícito que avanza en el tiempo sin resolver sistemas de ecuaciones, y su error es de segundo orden en el espacio y primer orden en el tiempo, ideal para este problema 2D transiente. 
 
 **Resumen de solver:**
 1. Se crea la grilla y se impone M = M_0 en todos los nodos
@@ -150,13 +150,15 @@ La masa del agua se calcula con m_agua = ρ_s·V·M_med y Q_agua se calcula con 
 
 **Derecha:** Agua perdida y flujo integrado en tiempo
 
-## 6 Ejecución del codigo
+El leño de 15 cm tiene 3,27 kg de agua al inicio y debe perder 2,59 kg para llegar al 25 %. En t_25 la diferencia entre el agua perdida y el flujo integrado es de 1,12 % con la grilla de 49 × 73 y baja a 0,42 % con la de 97 × 145.
+
+## 6 Ejecución del código
 
 Para correr el programa se necesitará pyton 3.10 o superior con las librarias de numpy, matplotlib y scipy (Versiones que estan en Requisitos.txt).
 
 **Pasos para ejecutar:**
 - Descargar el zip del repositorio en github
-- Abrir Main.ipynb, Funciones_secado.py y Graficos.py en una misma carpeta de jupyter y en Main.ipynb ejecutar código (**Kernel → Restart Kernel and Run All Cells**), las figuras conseguidas se van a guardar autoamticamente en una carpeta aparte llamada /Fotos
+- Abrir Main.ipynb, Funciones_secado.py y Graficos.py en una misma carpeta de jupyter y en Main.ipynb ejecutar código (**Kernel → Restart Kernel and Run All Cells**), las figuras conseguidas se van a guardar autoamticamente en una carpeta aparte llamada Fotos/
  
 **Orden del notebook:** parámetros → M_eq y h_m → independencia de grilla → validación analítica → resultados (4 casos) → balance de agua
  
@@ -168,7 +170,7 @@ Para correr el programa se necesitará pyton 3.10 o superior con las librarias d
 | | h_masa_efectivo | h_m con Churchill–Bernstein |
 | | condiciones_borde | Aplica CB1 a CB4 con diferencias de segundo orden |
 | | flujo_agua y integral_acumulada | Flujo de agua por la superficie y su integral en el tiempo |
-| | resolver | Solver numérico de FTCS 2-D, entega M_med(t), t_25, M_max25, m_agua y Q_agua |
+| | resolver | Solver numérico de FTCS 2-D, entrega M_med(t), t_25, M_max25, m_agua y Q_agua |
 | | analitica_radial | Solución analítica del cilindro infinito para validación |
 | Graficos.py | graficar_curvas, graficar_perfil, graficar_grilla, graficar_validacion, graficar_balance | Generan las figuras de carpeta Fotos/ |
 | Main.ipynb | – | Define los parámetros y ejecuta todos los casos |
@@ -201,14 +203,15 @@ Viendo este perfil se aprecia que mientras mas lejos estamos del centro del leñ
 | M_max25 | Humedad máxima en el leño en t_25 | – | kg/kg | – |
 | M_0 | Humedad inicial | 1,20 | kg/kg | [5] |
 | M_eq | Humedad de equilibrio con el aire | 0,0919 (enero) y 0,1753 (julio) | kg/kg | [8] |
-| t_25 | Tiempo para llegar a M_med = 0,25 | – | s | [3] |
+| t_25 | Tiempo para llegar a M_med = 0,25 | – | dias | - |
 | R | Radio del leño | 0,075 y 0,050 | m | supuesto |
 | d | Diámetro del leño | 0,15 y 0,10 | m | supuesto |
 | L | Largo del leño | 0,30 | m | supuesto |
 | rho_s | Densidad básica | 514 | kg/m³ | [5] |
 | D | Difusividad efectiva de humedad | 2,30·10⁻⁹ | m²/s | [6] |
-| h_m | Coeficiente de transferencia de masa | - | m/s | [12] |
+| h_m | Coeficiente de transferencia de masa | - | m/s | [10], [12] |
 | m_agua | Masa de agua en el leño | – | kg | – |
+| Q_agua | Flujo de agua que sale del leño | – | kg/s | – |
 | T | Temperatura del aire | 22,2 (enero) y 8,2 (julio) | °C | [7] |
 | HR | Humedad relativa del aire | 0,50 (enero) y 0,83 (julio) | – | [7] |
 | u | Velocidad del viento | 2,4837 (enero) y 1,3221 (julio) | m/s | [14] |
