@@ -94,7 +94,7 @@ Ocupando para simplicar los términos βᵣ = 2Δrhₘ / D y β_z = 2Δzhₘ / D
 
 ### 4.4 Estabilidad
 
-Para que un sistema 2-D sea estable deberá cumplir que su numero de fourier cumplar ciertas condiciones en ambas celdas (z y r) y ssando Δt = 0,9 * Δt_max
+Para que nuestro FTCS 2-D sea estable deberá cumplir que su numero de fourier cumplir ciertas condiciones en ambas celdas (z y r), despejando la ecuación se obtiene Δt_max. Pero se usará como parámetro Δt = 0,9 * Δt_max ya que si se supera este borde de  Δt_max se llegará a una inestabilidad dando resultados exponencialmente imprecisos y altos. Como el criterio no considera los posibles cambias que pueden generar las condiciones de borde de convección ni el termino cilindrico que tiene una derivada simple en la ecuación gobernante es mejor usar este peuqeñño margen.
 
 ![](Fotos/Estabilidad.png)
 
@@ -126,18 +126,33 @@ Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,5
 
 **Validación**
 
-
-Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,05% pero estaríamos mas que duplicando su tiempo de proceso.
-
 ![](Fotos/validacion.png)
 
 
-**Validación**
 
-Al comparar
 
 ## 6 Ejecución del codigo
 
+Para correr el programa se necesitará pyton 3.10 o superior con las librarias de numpy, matplotlib y scipy (Versiones que estan en Requisitos.txt).
+
+**Pasos para ejecutar:**
+- Descargar el zip del repositorio en github
+- Abrir Main.ipynb, Funciones_secado.py y Graficos.py en una misma carpeta de jupyter y en Main.ipynb ejecutar código (**Kernel → Restart Kernel and Run All Cells**), las figuras conseguidas se van a guardar autoamticamente en una carpeta aparte llamada /Fotos
+ 
+**Orden del notebook:** parámetros → M_eq y h_m → independencia de grilla → validación analítica → resultados (4 casos) → balance de agua
+ 
+**Archivos y sus funciones:**
+ 
+| Archivo | Función | Qué hace |
+|---|---|---|
+| Funciones_secado.py | humedad_equilibrio | M_eq con la isoterma de Hailwood–Horrobin |
+| | h_masa_efectivo | h_m con Churchill–Bernstein |
+| | condiciones_borde | Aplica CB1 a CB4 con diferencias de segundo orden |
+| | flujo_agua y integral_acumulada | Flujo de agua por la superficie y su integral en el tiempo |
+| | resolver | Solver numérico de FTCS 2-D, entega M_med(t), t_25, M_max25, m_agua y Q_agua |
+| | analitica_radial | Solución analítica del cilindro infinito para validación |
+| Graficos.py | graficar_curvas, graficar_perfil, graficar_grilla, graficar_validacion, graficar_balance | Generan las figuras de carpeta Fotos/ |
+| Main.ipynb | – | Define los parámetros y ejecuta todos los casos |
 ## 7.Resultados
 
 Utilizando la grilla de 49 × 73 nodos y Δt = 0,9*Δt_max y 30 días simulados.
