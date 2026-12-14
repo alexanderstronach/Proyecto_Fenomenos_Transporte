@@ -1,7 +1,6 @@
 import numpy as np
 from scipy.special import j0, j1
 
-
 # 1. DEFINICION DE PROPIEDADES
 
 ## 1.1 Humedad de equilibrio (Realizada con isoterma de sorción Hailwood-Horrobin)
