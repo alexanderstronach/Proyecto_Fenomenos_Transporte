@@ -130,8 +130,11 @@ Al sellar las caras del leño este se comportará como un cilindro infinito ya q
 
 ![](Fotos/ecu_validacion.png)
 
+Con parámetros de Biot de masa (Bi = h_m·R/D), número de Fourier (Fo = D·t/R²) y las raíces λ_n de λ·J₁(λ) = Bi·J₀(λ), siendo J₀ y J₁ funciones dentro de esta solución analitica de Bessel.
 
 ![](Fotos/validacion.png)
+
+Analizando los puntos de la solución analítica y la soluión numérica podemos verificar que nuestro solver esta extremadamente cerca, dandole una buena validación al modelo numerico.
 
 ### 5.3 Balance de agua
 
@@ -165,6 +168,7 @@ Para correr el programa se necesitará pyton 3.10 o superior con las librarias d
 | | analitica_radial | Solución analítica del cilindro infinito para validación |
 | Graficos.py | graficar_curvas, graficar_perfil, graficar_grilla, graficar_validacion, graficar_balance | Generan las figuras de carpeta Fotos/ |
 | Main.ipynb | – | Define los parámetros y ejecuta todos los casos |
+
 ## 7.Resultados
 
 Utilizando la grilla de 49 × 73 nodos y Δt = 0,9*Δt_max y 30 días simulados.
@@ -182,6 +186,7 @@ Por el otro lado tenemos el perfil de la humedad por el leño
 
 ![](Fotos/perfil.png)
 
+Viendo este perfil se aprecia que mientras mas lejos estamos del centro del leño, menos humedad tendremos y por el centro tendremos mayores porcentajes de humedad los cuales no son tan buenos. Podremospodremos tener humedad promedio bajo el 25% pero podria ser mas efectiva,
 
 ## 8 Parámetros
 
