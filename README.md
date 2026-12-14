@@ -108,7 +108,7 @@ El valor de t_25 es el instante donde llegamos a nuestra humedad promedio desead
 
 ## 5 Independencia de grilla y validación
 
-**Independencia de grilla**
+### 5.1 Independencia de grilla
 
 Para probar la independencia de la grilla y su validación se utilizará el caso de enero con un diámetro d = 15cm.
 Se compara el t_25 de cada grilla y su cambio relativo de uno con otro, verificando la disminución y parentesco entre las grillas mientras se van haciendo cada vez mas finas
@@ -124,10 +124,13 @@ Se compara el t_25 de cada grilla y su cambio relativo de uno con otro, verifica
 
 Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,56mm y Δz = 2,08mm) para todos los análisis de resultados. Ya que la diferencia de resultados entre esta grilla y la próxima es solamente de un 0,05% pero estaríamos mas que duplicando su tiempo de proceso.
 
-**Validación**
+### 5.2 Validación analítica de resultados
+
+
 
 ![](Fotos/validacion.png)
 
+### 5.3 Balance de agua
 
 
 
