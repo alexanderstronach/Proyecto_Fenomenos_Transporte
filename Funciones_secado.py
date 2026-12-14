@@ -123,7 +123,7 @@ def condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado):
 ##2.2 Función principal
 
 ## Resuelve problema con FTCS para todos los nodos interiores
-## Retorna dict con: t [s], M_med, t_25 [s], M_max25 , M_t25, m_agua [kg], Q_agua [kg/s], r, z y 
+## Retorna dict con: t [s], M_med, t_25 [s], M_max25 , M_t25, m_agua [kg], Q_agua [kg/s], r [m] y z [m]
 ## R: Radio total del leño [m]
 ## L: Largo total del leño [m]
 ## D: Difusividad efectiva de humedad [m**2/s]
@@ -206,7 +206,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, rho_s, M_obj=0.25, sell
 def valores_propios(x, Bi):
     return x*j1(x) - Bi*j0(x)
 
-## Método de bisección para encontrar una raíz de f entre a y b
+## Método de bisección para encontrar una raíz de valores_propios entre a y b
 ## a: Extremo inferior de intervalo 
 ## b: Extremo superior del intervalo
 ## Bi: Biot de masa
