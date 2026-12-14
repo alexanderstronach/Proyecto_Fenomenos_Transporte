@@ -1,6 +1,4 @@
 import numpy as np
-import scipy.sparse.linalg as spla
-from scipy.optimize import brentq
 from scipy.special import j0, j1
 
 
@@ -38,17 +36,18 @@ def h_masa_efectivo(T_C, HR, u, d, rho_s):
     Sc = nu/D_AB
     Sh = 0.3 + (0.62*Re**0.5*Sc**(1/3)/(1 + (0.4/Sc)**(2/3))**0.25*(1 + (Re/282000.0)**(5/8))**(4/5))
     h_aire = Sh*D_AB/d
-    p_sat = 610.94*np.exp(17.625*T_C/(T_C + 243.04))    #Densidad de vapor saturado [kg/m3] (Magnus + gas ideal)
-    rho_v_sat = p_sat*0.018015/(8.314*(T_C + 273.15))
-    dM_dHR = (humedad_equilibrio(T_C, min(HR + 0.05, 0.99)) - humedad_equilibrio(T_C, max(HR - 0.05, 0.01))) / 0.1    #Comando para mantener HR dentro de 0 y 1
-    return h_aire*rho_v_sat/(rho_s*dM_dHR), Sh
+    p_sat = 610.94*np.exp(17.625*T_C/(T_C + 243.04))    #Presion de vapor saturado [Pa] (Magnus)
+    rho_v_sat = p_sat*0.018015/(8.314*(T_C + 273.15))    #Densidad de vapor saturado [kg/m3] (Gas ideal)
+    dM_dHR = (humedad_equilibrio(T_C, HR + 0.05) - humedad_equilibrio(T_C, HR - 0.05)) / 0.1    #Comando para mantener HR dentro de 0 y 1
+    h_m = h_aire*rho_v_sat/(rho_s*dM_dHR)
+    return hm, Sh
 
 
 # 2. Solver numérico
 
 ## 2.1 Funciones para resolver función principal
 
-##Paso de tiempo maximo para que FTCS sea estable
+## Paso de tiempo maximo para que FTCS sea estable
 ## D: Difusividad efectiva de humedad [m2/s]
 ## dr: Tamaño de cada grilla individual en eje r [m]
 ## dz: Tamaño de cada grilla individual en eje z [m]
@@ -56,25 +55,28 @@ def dt_max(D, dr, dz):
     return 1.0 / (2*D/dr**2 + 2*D/dz**2)
     
 ## Regla del trapecio
-## f: Vector con los valores de la función en los nodos
+## f: Vector con los valores de la función en cada tiempo
 ## dx: Tamaño de cada grilla individual
 def trapecio(f, dx):
     return np.sum((f[:-1] + f[1:]) / 2 * dx)
 
 ## Humedad media del leño
 ## M: Arreglo 2-D con la humedad en cada nodo M[i, j] [kg/kg]
-## r_grilla: Vector de coordenadas radiales  [m]
+## r: Vector de coordenadas radiales  [m]
 ## dr: Tamaño de cada grilla individual en eje r [m]
 ## dz: Tamaño de cada grilla individual en eje z [m]
 ## R: Radio total del leño [m]
 ## L: Largo total del leño [m]
-def humedad_media(M, r_grilla, dr, dz, R, L):
-    Int_r = np.array([trapecio(M[:, j]*r_grilla, dr) for j in range(M.shape[1])])    # Integral en r para cada posición z
+def humedad_media(M, r, dr, dz, R, L):
+    Nz = M.shape[1]
+    Int_r = np.zeros(Nz)        # Integral en r para cada posición z
+    for j in range(Nz):
+        Int_r[j] = trapecio(M[:, j]*r, dr)
     return trapecio(Int_r, dz)/(R**2/2*L/2)
 
 ## Flujo de agua que sale del leño completo hacia el aire
 ## M: Arreglo 2-D con la humedad en cada nodo [kg/kg]
-## r_grilla: Vector de coordenadas radiales [m]     
+## r: Vector de coordenadas radiales [m]     
 ## dr: Tamaño de cada grilla individual en eje r [m]
 ## dz: Tamaño de cada grilla individual en eje z [m]
 ## R: Radio total del leño [m]
@@ -82,18 +84,45 @@ def humedad_media(M, r_grilla, dr, dz, R, L):
 ## M_eq: Humedad de equilibrio [kg/kg]
 ## rho_s: Densidad de la madera seca [kg/m**3]
 ## sellado: True si las caras de corte no intercambian agua
-def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False): 
-    Q_manto = 2*np.pi*R * rho_s*h_m * trapecio(M[-1, :] - M_eq, dz)
+def flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado=False): 
+    Q_manto = 2*np.pi*R * rho_s*h_m * trapecio(M[-1, :] - M_eq, dz)    # Agua sale por el manto
     if sellado:
         Q_cara = 0
     else:
-        Q_cara = 2*np.pi * rho_s*h_m * trapecio((M[:, 0] - M_eq)*r_grilla, dr)    # Agua que sale por una cara de corte
+        Q_cara = 2*np.pi * rho_s*h_m * trapecio((M[:, 0] - M_eq)*r, dr)    # Agua que sale por una cara
     return 2*(Q_manto + Q_cara)        # Multiplicamos por 2 ya que el dominio es la mitad del leño
 
-
+## Integral acumulada en el tiempo con la regla del trapecio para comparar posteriormente con pedrida de agua en balance
+## f: Vector con los valores de la función en cada tiempo
+## t: Vector de tiempos [s]
+def integral_acumulada(f, t):
+    I = np.zeros(len(t))
+    for k in range(1, len(t)):
+        I[k] = I[k-1] + (f[k] + f[k-1])/2*(t[k] - t[k-1])
+    return I
+    
+## Condiciones de borde
+## M: Matriz de humedades [kg/kg]
+## dr: Tamaño de cada grilla individual en eje r [m]
+## dz: Tamaño de cada grilla individual en eje z [m]
+## D: Difusividad efectiva de humedad [m2/s]
+## h_m: Coeficiente de transferencia de masa [m/s]
+## M_eq: Humedad de equilibrio [kg/kg]
+def condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado):
+    M[0, :] = (4*M[1, :] - M[2, :])/3    # CB1
+    beta_r = 2*dr*h_m/D    # CB2
+    beta_z = 2*dz*h_m/D    # CB2
+    M[-1, :] = (4*M[-2, :] - M[-3, :] + beta_r*M_eq)/(3 + beta_r)    # CB2
+    if sellado:
+        M[:, 0] = (4*M[:, 1] - M[:, 2])/3    # Cara de corte sellada (solo para validar)
+    else:
+        M[:, 0] = (4*M[:, 1] - M[:, 2] + beta_z*M_eq)/(3 + beta_z)    # CB3
+    M[:, -1] = (4*M[:, -2] - M[:, -3])/3    # CB4
+    return M
+    
 ##2.2 Función principal
 
-## Resuelve problema con FTCS
+## Resuelve problema con FTCS para todos los nodos interiores
 ## Retorna dict con: t [s], M_med, t_25 [s], M_max25 , campo_25, m_agua [kg], Q_agua [kg/s], r, z y campos guardados.
 ## R: Radio total del leño [m]
 ## L: Largo total del leño [m]
@@ -107,9 +136,8 @@ def flujo_agua(M, r_grilla, dr, dz, R, h_m, M_eq, rho_s, sellado=False):
 ## dt: Paso del tiempo [s]
 ## t_fin: Tiempo final de la simulacion [s]
 ## sellado: True -> caras de corte sin intercambio
-## guardar: Cada cuantos segundos guardar M(r,z)
-## rho_s: 
-def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, guardar=None, rho_s=514.0):
+## rho_s: Densidad de la madera seca [kg/m**3]
+def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, rho_s):
     ## Creacion de la grilla
     r = np.linspace(0, R, Nr)    
     z = np.linspace(0, L/2, Nz)    
@@ -118,27 +146,17 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
 
     ## Criterio de estabilidad de FTCS
     if dt > dt_max(D, dr, dz):
-        raise ValueError("dt = %.0f s es inestable, el máximo es %.0f s" % (dt, dt_max(D, dr, dz)))
+        print("dt es inestable, el máximo es", dt_max(D, dr, dz), "s")
+        return None
     
-    ## Radio de los nodos interiores para 2-D
-    r_int = r[1:-1, None]
+    ## Radio de los nodos interiores
+    r_int = np.zeros((Nr - 2, Nz - 2))
+    for j in range(Nz - 2):
+        r_int[:, j] = r[1:-1]
 
-    ## Condiciones de borde para grillas
-    def condiciones_borde(M):
-        M[0, :] = (4*M[1, :] - M[2, :])/3    # CB1
-        beta_r = 2*dr*h_m/D
-        beta_z = 2*dz*h_m/D    
-        M[-1, :] = (4*M[-2, :] - M[-3, :] + beta_r*M_eq)/(3 + beta_r)    # CB2
-        if sellado:
-            M[:, 0] = (4*M[:, 1] - M[:, 2])/3
-        else:
-            M[:, 0] = (4*M[:, 1] - M[:, 2] + beta_z*M_eq)/(3 + beta_z) # CB3
-        M[:, -1] = (4*M[:, -2] - M[:, -3])/3    #CB4
-        return M
-
-    ## Condición inicial 
+    ## Condición inicial y de borde
     M = np.ones((Nr, Nz))*M_0
-    M = condiciones_borde(M)    #Humedad inicial uniforme en todo el leño
+    M = condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado)    #Humedad inicial uniforme en todo el leño
     V = np.pi*R**2*L    # Volumen leño
 
     ## Iteración FTCS
@@ -146,65 +164,83 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     t_lista = [0] 
     M_med_lista = [humedad_media(M, r, dr, dz, R, L)]
     Q_lista = [flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado)]
-    t_vec = []
-    M_num = []
     t_25 = np.nan    
     M_max25 = np.nan    
     M_t25 = None    
 
     while t < t_fin:
         M_old = np.copy(M)
-        d2M_dr2 = (M_old[2:, 1:-1] - 2*M_old[1:-1, 1:-1] + M_old[:-2, 1:-1])/dr**2
-        dM_dr = (M_old[2:, 1:-1] - M_old[:-2, 1:-1])/(2*dr)
-        d2M_dz2 = (M_old[1:-1, 2:] - 2*M_old[1:-1, 1:-1] + M_old[1:-1, :-2])/dz**2
-        
-        M_new = np.copy(M)
-        M_new[1:-1, 1:-1] = M_old[1:-1, 1:-1] + dt*D*(d2M_dr2 + dM_dr/r_int + d2M_dz2)
-        M = condiciones_borde(M_new)    #CB para nuevo M
-        t += dt
-
-        # Cantidades de interés
-        M_med = humedad_media(M, r, dr, dz, R, L)
+        d2M_dr2 = (M_old[2:, 1:-1] - 2*M_old[1:-1, 1:-1] + M_old[:-2, 1:-1])/dr**2    # Derivadas centradas
+        dM_dr = (M_old[2:, 1:-1] - M_old[:-2, 1:-1])/(2*dr)    # Derivadas centradas
+        d2M_dz2 = (M_old[1:-1, 2:] - 2*M_old[1:-1, 1:-1] + M_old[1:-1, :-2])/dz**2    # Derivadas centradas
+        M = np.copy(M_old)
+        M[1:-1, 1:-1] = M_old[1:-1, 1:-1] + dt*D*(d2M_dr2 + dM_dr/r_int + d2M_dz2)    # Aplicación de FTCS
+        M = condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado)    # CB para nuevo M
+        t = t + dt
+        M_med = humedad_media(M, r, dr, dz, R, L) #Humedad media
         t_lista.append(t)
         M_med_lista.append(M_med)
-        Q_lista.append(flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado))
-
-        if guardar and (t % guardar) < 0.9*dt:
-            M_num.append(np.copy(M))
-            t_vec.append(t)
-
-        if np.isnan(t_25) and M_med <= M_obj:
-            f = (M_med_lista[-2] - M_obj)/(M_med_lista[-2] - M_med)
-            t_25 = t - dt + f*dt
+        Q_lista.append(flujo_agua(M, r, dr, dz, R, h_m, M_eq, rho_s, sellado))    #Flujo de agua
+        
+        if np.isnan(t_25) and M_med <= M_obj:   ## Momento en que M_med llega al objetivo de 0.25
+            M_med_ant = M_med_lista[-2]
+            f = (M_med_ant - M_obj)/(M_med_ant - M_med)    # Fracción del paso en que se cruza M_obj
+            t_25 = (t - dt) + f*dt
             M_t25 = (1 - f)*M_old + f*M
-            M_max25 = M_t25.max()
+            M_max25 = np.max(M_t25)
 
     ## Convertimos las listas en vectores
     t_lista = np.array(t_lista)
-    M_med_lista = np.array(M_med_lista)
+    Q_lista = np.array(Q_lista)
+    M_med_lista = np.array(M_med_lista) 
+    m_agua = rho_s*V*M_med_lista
 
-    return dict(t=t_lista, M_med=M_med_lista, t_25=t_25, M_max25=M_max25, M_t25=M_t25, m_agua=rho_s*V*M_med_lista, Q_agua=np.array(Q_lista), r=r, z=z, M_num=M_num, t_vec=t_vec)
+    return { 't':t_lista, 'M_med':M_med_lista, 't_25':t_25, 'M_max25':M_max25, 'M_t25':M_t25, 'm_agua':m_agua, 'Q_agua':Q_lista, 'r':r, 'z':z}
 
 
-#3  Solución analítica para validar solver
+# 3. Solución analítica para validar solver
 
-## Resuelve la humedad media de un cilindro infinito con borde convectivo 
-## t: Tiempo [s]
+## Método de bisección para encontrar una raíz de f entre a y b
+## f: Función
+## a, b: Extremos del intervalo, f(a) y f(b) deben tener distinto signo
+## n_iter: Número de iteraciones
+def biseccion(f, a, b, n_iter=60):
+    for k in range(n_iter):
+        c = (a + b)/2
+        if f(a)*f(c) <= 0:
+            b = c
+        else:
+            a = c
+    return (a + b)/2
+
+## Humedad media de un cilindro infinito con borde convectivo (serie de Bessel)
+## t: Vector de tiempos [s]
 ## R: Radio total del leño [m]
 ## D: Difusividad efectiva de humedad [m**2/s]
 ## h_m: Coeficiente de transferencia de masa [m/s]
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
-## n_terminos: Número de términos en serie que queremos
+## n_terminos: Número de términos de la serie
 ## Bi: Biot de masa
 def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos=40):
     Bi = h_m*R/D
-    f = lambda x: x*j1(x) - Bi*j0(x)
-    x = np.linspace(10**-6, 4*n_terminos + 10, 200000)
-    y = f(x)
-    cambios = np.where(np.sign(y[:-1]) != np.sign(y[1:]))[0][:n_terminos]
-    lam = np.array([brentq(f, x[k], x[k+1]) for k in cambios])
-    t = np.atleast_1d(t)
-    coef = 4*Bi**2/(lam**2*(lam**2 + Bi**2))
-    theta = (coef[:, None]*np.exp(-np.outer(lam**2, D*t/R**2))).sum(axis=0)    # Suma de la serie
+
+    ## Ecuación cuyas raíces son los valores propios lambda_n
+    def f(x):
+        return x*j1(x) - Bi*j0(x)
+
+    ## Se recorre x con un paso pequeño y, donde f cambia de signo, se busca la raíz con bisección
+    raices = []
+    paso = 0.01
+    x = paso
+    while len(raices) < n_terminos:
+        if f(x)*f(x + paso) < 0:
+            raices.append(biseccion(f, x, x + paso))
+        x = x + paso
+
+    ## Suma de la serie
+    theta = np.zeros(len(t))
+    for lam in raices:
+        coef = 4*Bi**2/(lam**2*(lam**2 + Bi**2))
+        theta = theta + coef*np.exp(-lam**2*D*t/R**2)
     return M_eq + (M_0 - M_eq)*theta
