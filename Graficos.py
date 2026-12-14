@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 DIA = 86400.0
 
 ## colores usados en todas las figuras
-color_enero = '#e76f51'
+color_enero = '#7b3294'
 color_julio = '#2a9d8f'
 
 #1. Gráfico de humedad media en el tiempo
