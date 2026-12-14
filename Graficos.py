@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-DIA = 86400.0
+Dia = 86400.0
 
 ## colores usados en todas las figuras
 color_enero = '#7b3294'
@@ -18,7 +18,7 @@ def graficar_curvas(resultados, ruta, M_obj=0.25):
     for (mes, d), r in resultados.items():
         color = color_enero if mes == 'Enero' else color_julio
         ls = '-' if d > 0.12 else '--'
-        ax.plot(r['t']/DIA, r['M_med']*100, color=color, ls=ls, lw=2, label=f'{mes}, $d$ = {d*100:.0f} cm')
+        ax.plot(r['t']/Dia, r['M_med']*100, color=color, ls=ls, lw=2, label=f'{mes}, $d$ = {d*100:.0f} cm')
     ax.axhline(M_obj*100, color='k', lw=1)    #Linea cuando se llega a la humnedad promedio de 0.25
     ax.text(30, M_obj*100 + 1.5, 'leña seca (25 %)', fontsize=9, ha='right')    #Linea cuando se llega a la humnedad promedio de 0.25
     ax.set_xlabel('Tiempo $t$ [días]', size=11)
