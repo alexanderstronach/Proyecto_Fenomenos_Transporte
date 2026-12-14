@@ -104,7 +104,7 @@ La humedad media se calcula con la regla trapezoidal, ponderando por r:
 
 ![](Fotos/Humedad_Media.png)
 
-El valor de t_25 es el instante donde llegamos a nuestra humedad promedio deseado la cual es M_med ≤ 0,25
+Se puede apreciar que el pocentaje de humedad varía mucho en todo el cuerpo del leño
 
 ## 5 Independencia de grilla y validación
 
@@ -126,14 +126,23 @@ Analizando los resultados va a convenir utilizar la grilla de 49 x 73 (Δr = 1,5
 
 ### 5.2 Validación analítica de resultados
 
+Al sellar las caras del leño este se comportará como un cilindro infinito ya que no habrá convección por sus caras, ejemplo el cual tiene una solución analítica con la serie de Bessel [10]. La humedad media en el caso de nuestra solución analítica será:
+
+![](Fotos/ecu_validacion.png)
 
 
 ![](Fotos/validacion.png)
 
 ### 5.3 Balance de agua
 
+Este balance se utiliza para verificar que la perdida de agua del leño sea igual a el flujo que sale por el manto y caras del leño:
+
+![](Fotos/ecu_agua.png)
 
 
+![](Fotos/balance.png)
+
+L
 ## 6 Ejecución del codigo
 
 Para correr el programa se necesitará pyton 3.10 o superior con las librarias de numpy, matplotlib y scipy (Versiones que estan en Requisitos.txt).
