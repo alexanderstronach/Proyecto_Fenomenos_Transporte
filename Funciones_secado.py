@@ -200,11 +200,18 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
 
 # 3. Solución analítica para validar solver
 
+## Ecuación de los valores propios del cilindro
+## x: Valor donde se evalúa la ecuación
+## Bi: Biot de masa
+def valores_propios(x, Bi):
+    return x*j1(x) - Bi*j0(x)
+
 ## Método de bisección para encontrar una raíz de f entre a y b
 ## f: Función
-## a, b: Extremos del intervalo, f(a) y f(b) deben tener distinto signo
+## a: Extremo inferior de intervalo 
+## b: Extremo superior del intervalo
 ## n_iter: Número de iteraciones
-def biseccion(f, a, b, n_iter=60):
+def biseccion(f, a, b, n_iter):
     for k in range(n_iter):
         c = (a + b)/2
         if f(a)*f(c) <= 0:
@@ -213,7 +220,7 @@ def biseccion(f, a, b, n_iter=60):
             a = c
     return (a + b)/2
 
-## Humedad media de un cilindro infinito con borde convectivo (serie de Bessel)
+## Humedad media de un cilindro infinito con borde convectivo
 ## t: Vector de tiempos [s]
 ## R: Radio total del leño [m]
 ## D: Difusividad efectiva de humedad [m**2/s]
@@ -221,26 +228,21 @@ def biseccion(f, a, b, n_iter=60):
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
 ## n_terminos: Número de términos de la serie
-## Bi: Biot de masa
-def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos=40):
+hgffhnjfgldf,sldñ-flñksdmf
+def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos):
     Bi = h_m*R/D
-
-    ## Ecuación cuyas raíces son los valores propios lambda_n
-    def f(x):
-        return x*j1(x) - Bi*j0(x)
-
-    ## Se recorre x con un paso pequeño y, donde f cambia de signo, se busca la raíz con bisección
+    # Recorre x y donde la ecuación cambia de signo, se busca la raíz con bisección
     raices = []
     paso = 0.01
     x = paso
     while len(raices) < n_terminos:
-        if f(x)*f(x + paso) < 0:
-            raices.append(biseccion(f, x, x + paso))
+        if valores_propios(x, Bi)*valores_propios(x + paso, Bi) < 0:
+            raices.append(biseccion(x, x + paso, Bi))
         x = x + paso
+    theta = np.zeros(len(t))    # Suma de la serie entera
+    for n in range(n_terminos):
+        lam = raices[n]  
+        coef = 4*Bi**2/(lam**2*(lam**2 + Bi**2))    # Coeficiente del término n
+        theta = theta + coef*np.exp(-lam**2*Fo)    # Se suma el término n en todos los tiempos
 
-    ## Suma de la serie
-    theta = np.zeros(len(t))
-    for lam in raices:
-        coef = 4*Bi**2/(lam**2*(lam**2 + Bi**2))
-        theta = theta + coef*np.exp(-lam**2*D*t/R**2)
     return M_eq + (M_0 - M_eq)*theta
