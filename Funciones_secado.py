@@ -36,11 +36,11 @@ def h_masa_efectivo(T_C, HR, u, d, rho_s):
     Sc = nu/D_AB
     Sh = 0.3 + (0.62*Re**0.5*Sc**(1/3)/(1 + (0.4/Sc)**(2/3))**0.25*(1 + (Re/282000.0)**(5/8))**(4/5))
     h_aire = Sh*D_AB/d
-    p_sat = 610.94*np.exp(17.625*T_C/(T_C + 243.04))    #Presion de vapor saturado [Pa] (Magnus)
-    rho_v_sat = p_sat*0.018015/(8.314*(T_C + 273.15))    #Densidad de vapor saturado [kg/m3] (Gas ideal)
-    dM_dHR = (humedad_equilibrio(T_C, HR + 0.05) - humedad_equilibrio(T_C, HR - 0.05)) / 0.1    #Comando para mantener HR dentro de 0 y 1
+    p_sat = 610.94*np.exp(17.625*T_C/(T_C + 243.04))    #Presion de vapor saturado [Pa]
+    rho_v_sat = p_sat*0.018015/(8.314*(T_C + 273.15))    #Densidad de vapor ideal saturado [kg/m3]
+    dM_dHR = (humedad_equilibrio(T_C, HR + 0.05) - humedad_equilibrio(T_C, HR - 0.05)) / 0.1    #Derivada centada
     h_m = h_aire*rho_v_sat/(rho_s*dM_dHR)
-    return hm, Sh
+    return h_m, Sh
 
 
 # 2. Solver numérico
@@ -108,10 +108,11 @@ def integral_acumulada(f, t):
 ## D: Difusividad efectiva de humedad [m2/s]
 ## h_m: Coeficiente de transferencia de masa [m/s]
 ## M_eq: Humedad de equilibrio [kg/kg]
+## sellado: True si las caras de corte no intercambian agua
 def condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado):
     M[0, :] = (4*M[1, :] - M[2, :])/3    # CB1
-    beta_r = 2*dr*h_m/D    # CB2
-    beta_z = 2*dz*h_m/D    # CB2
+    beta_r = 2*dr*h_m/D    # CB2 
+    beta_z = 2*dz*h_m/D    # CB3
     M[-1, :] = (4*M[-2, :] - M[-3, :] + beta_r*M_eq)/(3 + beta_r)    # CB2
     if sellado:
         M[:, 0] = (4*M[:, 1] - M[:, 2])/3    # Cara de corte sellada (solo para validar)
@@ -130,14 +131,14 @@ def condiciones_borde(M, dr, dz, D, h_m, M_eq, sellado):
 ## h_m: Coeficiente de transferencia de masa [m/s]
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
-## M_obj: Humedad objetiva a la que queremos llegar [kg/kg]
 ## Nr: Numero de nodos en eje r
 ## Nz: Numero de nodos en eje z
 ## dt: Paso del tiempo [s]
 ## t_fin: Tiempo final de la simulacion [s]
-## sellado: True -> caras de corte sin intercambio
 ## rho_s: Densidad de la madera seca [kg/m**3]
-def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=False, rho_s):
+## M_obj: Humedad objetiva a la que queremos llegar [kg/kg]
+## sellado: True implica que las caras de corte no tienen intercambio
+def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, rho_s, M_obj=0.25, sellado=False):
     ## Creacion de la grilla
     r = np.linspace(0, R, Nr)    
     z = np.linspace(0, L/2, Nz)    
@@ -194,7 +195,7 @@ def resolver(R, L, D, h_m, M_0, M_eq, Nr, Nz, dt, t_fin, M_obj=0.25, sellado=Fal
     Q_lista = np.array(Q_lista)
     M_med_lista = np.array(M_med_lista) 
     m_agua = rho_s*V*M_med_lista
-
+    
     return { 't':t_lista, 'M_med':M_med_lista, 't_25':t_25, 'M_max25':M_max25, 'M_t25':M_t25, 'm_agua':m_agua, 'Q_agua':Q_lista, 'r':r, 'z':z}
 
 
@@ -211,10 +212,10 @@ def valores_propios(x, Bi):
 ## a: Extremo inferior de intervalo 
 ## b: Extremo superior del intervalo
 ## n_iter: Número de iteraciones
-def biseccion(f, a, b, n_iter):
+def biseccion(a, b, Bi, n_iter):
     for k in range(n_iter):
         c = (a + b)/2
-        if f(a)*f(c) <= 0:
+        if valores_propios(a, Bi)*valores_propios(c, Bi) <= 0:
             b = c
         else:
             a = c
@@ -228,8 +229,8 @@ def biseccion(f, a, b, n_iter):
 ## M_0: Humedad inicial [kg/kg]
 ## M_eq: Humedad de equilibrio [kg/kg]
 ## n_terminos: Número de términos de la serie
-hgffhnjfgldf,sldñ-flñksdmf
 def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos):
+    n_terminos = 40
     Bi = h_m*R/D
     # Recorre x y donde la ecuación cambia de signo, se busca la raíz con bisección
     raices = []
@@ -240,9 +241,9 @@ def analitica_radial(t, R, D, h_m, M_0, M_eq, n_terminos):
             raices.append(biseccion(x, x + paso, Bi))
         x = x + paso
     theta = np.zeros(len(t))    # Suma de la serie entera
+    Fo = D*t/R**2    #Fourier
     for n in range(n_terminos):
         lam = raices[n]  
         coef = 4*Bi**2/(lam**2*(lam**2 + Bi**2))    # Coeficiente del término n
         theta = theta + coef*np.exp(-lam**2*Fo)    # Se suma el término n en todos los tiempos
-
     return M_eq + (M_0 - M_eq)*theta
